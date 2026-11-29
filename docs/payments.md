@@ -56,4 +56,4 @@ Un contrato pagado con Stripe **no se puede cancelar desde la aplicación**: Qui
 
 ## Qué no hace
 
-Reembolsos, suscripciones, facturas, impuestos, métodos de pago asíncronos distintos de la tarjeta y varios negocios con claves distintas. El pago se registra por el webhook; si tu endpoint no es accesible desde Stripe, el contrato queda pendiente de pago aunque el cliente haya pagado.
+Reembolsos, suscripciones, impuestos, métodos de pago asíncronos distintos de la tarjeta y varios negocios con claves distintas. El pago se registra por el webhook; si tu endpoint no es accesible desde Stripe, el contrato queda pendiente de pago aunque el cliente haya pagado. Las facturas se emiten aparte, con BeeL.: ver [Facturas](invoicing.md).

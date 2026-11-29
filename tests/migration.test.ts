@@ -21,7 +21,7 @@ it("adds revisions to existing draft rows without rewriting their content and is
       notes: "Notas originales",
       revision: 1,
     });
-    expect(db.all("SELECT version FROM schema_migrations")).toHaveLength(6);
+    expect(db.all("SELECT version FROM schema_migrations")).toHaveLength(7);
   } finally {
     db.close();
   }

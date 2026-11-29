@@ -5,6 +5,7 @@ import { CatalogStore } from "./stores/catalog";
 import { RequestStore } from "./stores/requests";
 import { AgreementStore } from "./stores/agreements";
 import { ConversationStore } from "./stores/conversations";
+import { InvoiceStore } from "./stores/invoices";
 
 /** Connection-sharing adapter; transactions span all stores. */
 export class Repository {
@@ -51,6 +52,11 @@ export class Repository {
   insertProviderPayment: AgreementStore["insertProviderPayment"];
   paymentForEvent: AgreementStore["paymentForEvent"];
   payment: AgreementStore["payment"];
+  queueInvoice: InvoiceStore["queueInvoice"];
+  invoice: InvoiceStore["invoice"];
+  pendingInvoices: InvoiceStore["pendingInvoices"];
+  markInvoiceIssued: InvoiceStore["markInvoiceIssued"];
+  markInvoiceFailed: InvoiceStore["markInvoiceFailed"];
   cases: ConversationStore["cases"];
   case: ConversationStore["case"];
   insertCase: ConversationStore["insertCase"];
@@ -115,6 +121,12 @@ export class Repository {
       agreements.insertProviderPayment.bind(agreements);
     this.paymentForEvent = agreements.paymentForEvent.bind(agreements);
     this.payment = agreements.payment.bind(agreements);
+    const invoices = new InvoiceStore(db);
+    this.queueInvoice = invoices.queueInvoice.bind(invoices);
+    this.invoice = invoices.invoice.bind(invoices);
+    this.pendingInvoices = invoices.pendingInvoices.bind(invoices);
+    this.markInvoiceIssued = invoices.markInvoiceIssued.bind(invoices);
+    this.markInvoiceFailed = invoices.markInvoiceFailed.bind(invoices);
     const conversations = new ConversationStore(db);
     this.cases = conversations.cases.bind(conversations);
     this.case = conversations.case.bind(conversations);

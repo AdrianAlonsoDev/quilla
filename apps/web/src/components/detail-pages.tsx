@@ -185,10 +185,11 @@ export async function AgreementDetail({
 }) {
   const user = await actor();
   const nouns = vocabulary(user.workspaceId);
-  const { agreement, request, offer, payment, events } = read(() =>
+  const { agreement, request, offer, payment, invoice, events } = read(() =>
     operations.agreement(user, id),
   );
   const card = payments.provider === "stripe" || payment?.provider === "stripe";
+  const invoicePdf = `/api/agreements/${agreement.id}/invoice`;
   const awaitingPayment = !payment && agreement.status === "pending";
   const stages = journeyStages(
     offer.snapshot,
@@ -219,6 +220,12 @@ export async function AgreementDetail({
               >
                 Recibo
               </Link>
+            )}
+            {invoice?.number && (
+              // A route handler that redirects to the PDF, not a page to prefetch.
+              <a className="button secondary small" href={invoicePdf}>
+                Factura
+              </a>
             )}
             <PrintButton />
           </div>
@@ -268,6 +275,20 @@ export async function AgreementDetail({
                       : "simulado"}
                 </dd>
               </div>
+              {invoice && (
+                <div className="fact">
+                  <dt>Factura</dt>
+                  <dd>
+                    {invoice.number ? (
+                      <a className="mono" href={invoicePdf}>
+                        {invoice.number}
+                      </a>
+                    ) : (
+                      "pendiente de emitir"
+                    )}
+                  </dd>
+                </div>
+              )}
               <div className="fact">
                 <dt>Estado</dt>
                 <dd>
@@ -332,7 +353,13 @@ export async function AgreementDetail({
                       label={`Activar ${lower(offer.snapshot.labels.agreement)}`}
                     />
                   )}
-                  {payment?.provider === "stripe" ? (
+                  {invoice ? (
+                    <p className="notice">
+                      Con factura: para anularlo, devuelve el pago, emite una
+                      factura rectificativa desde BeeL. y avisa al cliente. La
+                      aplicación no cancela contratos con factura.
+                    </p>
+                  ) : payment?.provider === "stripe" ? (
                     <p className="notice">
                       Pagado con tarjeta: para anularlo, reembolsa primero el
                       pago desde el panel de Stripe. La aplicación no cancela
@@ -353,6 +380,19 @@ export async function AgreementDetail({
               Puedes consultar el estado, guardar el documento y hablar con el
               equipo desde aquí.
             </p>
+          )}
+          {user.role !== "customer" && invoice && !invoice.number && (
+            <>
+              <p className="notice" role="status">
+                La factura está preparada y pendiente de emitir en BeeL.
+                {invoice.lastError && ` Último intento: ${invoice.lastError}`}
+              </p>
+              <ActionForm
+                intent="issue-invoices"
+                label="Emitir facturas pendientes"
+                secondary
+              />
+            </>
           )}
           <Link className="text-link" href={`${base}/requests/${request.id}`}>
             Ver {lower(nouns.request)} original ↗

@@ -9,6 +9,7 @@
     "start": "next start --hostname 127.0.0.1 --port 3210"
   },
   "dependencies": {
+    "@beel_es/sdk": "2.8.1",
     "@fontsource-variable/dm-sans": "5.3.0",
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/geist-mono": "5.3.0",

@@ -9,6 +9,8 @@ export function operationContext(
   repo: OperationsPort,
   clock: () => Date,
   payments: PaymentPort,
+  /** Whether a paid agreement gets an invoice. Off by default: Quilla issues none. */
+  invoicing: boolean,
 ) {
   const now = () => clock().toISOString();
   const today = () => businessDate(clock());
@@ -29,7 +31,7 @@ export function operationContext(
         }
       : record;
   }
-  return { repo, payments, now, today, effective, visibleCase };
+  return { repo, payments, invoicing, now, today, effective, visibleCase };
 }
 export type OperationContext = ReturnType<typeof operationContext>;
 

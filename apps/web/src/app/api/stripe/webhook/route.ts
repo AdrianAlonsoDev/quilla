@@ -1,5 +1,10 @@
 import { DomainError } from "@quilla/domain";
-import { notices, operations, payments } from "../../../../server/container";
+import {
+  invoices,
+  notices,
+  operations,
+  payments,
+} from "../../../../server/container";
 import { handleStripeEvent } from "../../../../server/payments/webhook";
 
 export const runtime = "nodejs";
@@ -37,15 +42,20 @@ export async function POST(request: Request) {
   }
   try {
     const result = handleStripeEvent(event, operations);
-    // The "Pago recibido" notice was committed with the payment; deliver it
-    // after the transaction, never inside it.
+    // The invoice and the "Pago recibido" notice were committed with the
+    // payment; issue and deliver them after the transaction, never inside it.
     const workspaceId = (
       event.data.object as { metadata?: Record<string, string> | null }
     ).metadata?.quilla_workspace_id;
-    if (result === "recorded" && workspaceId)
+    if (result === "recorded" && workspaceId) {
+      if (invoices)
+        void invoices.issuePending(workspaceId).catch((error) => {
+          console.error("Quilla could not issue invoices", error);
+        });
       void notices.sendPending(workspaceId).catch((error) => {
         console.error("Quilla could not send notices", error);
       });
+    }
     return reply(200, { received: true, result });
   } catch (error) {
     console.error("Stripe event rejected", event.id, error);

@@ -6,6 +6,7 @@ import { redirect, notFound } from "next/navigation";
 import { auth } from "@quilla/auth";
 import { getDatabase, Repository } from "@quilla/database";
 import {
+  InvoiceDispatcher,
   NoticeDispatcher,
   Operations,
   mailProviderFromEnv,
@@ -14,11 +15,21 @@ import {
 } from "@quilla/application";
 import { cache } from "react";
 import { createPaymentsRuntime } from "./payments/runtime";
+import { invoicingProviderFromEnv } from "./invoicing/runtime";
 import { DomainError, businessVocabulary } from "@quilla/domain";
 export const repository = new Repository(getDatabase());
 /** Validated once when the server starts. See docs/payments.md. */
 export const payments = createPaymentsRuntime(process.env);
-export const operations = new Operations(repository, undefined, payments.port);
+/** INVOICING_PROVIDER picks who issues invoices: nobody (default) or BeeL. See docs/invoicing.md. */
+const invoicing = invoicingProviderFromEnv(process.env);
+export const operations = new Operations(
+  repository,
+  undefined,
+  payments.port,
+  invoicing !== undefined,
+);
+export const invoices =
+  invoicing && new InvoiceDispatcher(repository, invoicing);
 /** The nouns of the published catalogue, read once per request. */
 export const vocabulary = cache((workspaceId: string) =>
   businessVocabulary(
@@ -38,6 +49,7 @@ export const dispatch = createDispatcher({
   repository,
   payments,
   notices,
+  invoices,
 });
 export async function actor() {
   const user = await resolveActor(await headers());

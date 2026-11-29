@@ -18,6 +18,7 @@ import type {
   ProductTemplate,
   Answers,
   Notice,
+  Invoice,
 } from "@quilla/domain";
 /** Synchronous persistence boundary: no framework, SQL or authentication dependency. */
 export interface OperationsPort {
@@ -107,6 +108,23 @@ export interface OperationsPort {
     eventKey: string,
   ): Payment | undefined;
   payment(workspaceId: string, agreementId: string): Payment | undefined;
+  queueInvoice(
+    workspaceId: string,
+    invoice: Pick<
+      Invoice,
+      "agreementId" | "description" | "amountMinor" | "currency"
+    >,
+    now: string,
+  ): void;
+  invoice(workspaceId: string, agreementId: string): Invoice | undefined;
+  pendingInvoices(workspaceId: string, limit?: number): Invoice[];
+  markInvoiceIssued(
+    workspaceId: string,
+    id: string,
+    issued: { providerId: string; number: string },
+    now: string,
+  ): void;
+  markInvoiceFailed(workspaceId: string, id: string, error: string): void;
   cases(actor: Actor): CaseRecord[];
   case(workspaceId: string, id: string): CaseRecord | undefined;
   insertCase(

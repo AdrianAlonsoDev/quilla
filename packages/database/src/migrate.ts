@@ -88,6 +88,24 @@ export function migrate(db: Database) {
         new Date().toISOString(),
       );
     });
+  // Version 7: one invoice per paid agreement, prepared in the payment's
+  // transaction and issued afterwards. Its content never changes, and once
+  // issued the row is final: correcting it is a corrective invoice, not an edit.
+  if (!db.one("SELECT version FROM schema_migrations WHERE version=7"))
+    db.transaction(() => {
+      if (db.one("SELECT version FROM schema_migrations WHERE version=7"))
+        return;
+      db.raw.exec(`
+        CREATE TABLE invoices (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id), agreement_id TEXT NOT NULL UNIQUE REFERENCES agreements(id), description TEXT NOT NULL, amount_minor INTEGER NOT NULL CHECK(amount_minor>=0), currency TEXT NOT NULL, created_at TEXT NOT NULL, provider_id TEXT, number TEXT, issued_at TEXT, last_error TEXT, CHECK((issued_at IS NULL)=(number IS NULL) AND (number IS NULL)=(provider_id IS NULL)), FOREIGN KEY(workspace_id,agreement_id) REFERENCES agreements(workspace_id,id));
+        CREATE TRIGGER immutable_invoice_content BEFORE UPDATE OF id,workspace_id,agreement_id,description,amount_minor,currency,created_at ON invoices BEGIN SELECT RAISE(ABORT,'Invoice content is immutable'); END;
+        CREATE TRIGGER issued_invoice_final BEFORE UPDATE ON invoices WHEN OLD.issued_at IS NOT NULL BEGIN SELECT RAISE(ABORT,'Issued invoices are final'); END;
+        CREATE TRIGGER invoices_no_delete BEFORE DELETE ON invoices BEGIN SELECT RAISE(ABORT,'Invoices are append-only'); END;
+      `);
+      db.run(
+        "INSERT INTO schema_migrations VALUES(7,?)",
+        new Date().toISOString(),
+      );
+    });
 }
 
 /** Migration 5 lets a payment come from Stripe as well as from the simulation.

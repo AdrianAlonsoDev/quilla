@@ -310,7 +310,7 @@ it("migration 5 keeps existing simulated payments and allows Stripe ones", () =>
     });
     expect(ops.agreement(alice, agreementId).payment?.provider).toBe("demo");
     expect(() => db.run("DELETE FROM payments")).toThrow("append-only");
-    expect(db.all("SELECT version FROM schema_migrations")).toHaveLength(6);
+    expect(db.all("SELECT version FROM schema_migrations")).toHaveLength(7);
   } finally {
     db.close();
   }

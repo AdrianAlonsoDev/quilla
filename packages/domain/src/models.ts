@@ -165,3 +165,18 @@ export interface Notice {
   sentAt: string | null;
   lastError: string | null;
 }
+
+/** The invoice prepared for a paid agreement. Its content is fixed when the
+ * payment is recorded; `number` stays empty until the invoicing provider issues it. */
+export interface Invoice {
+  id: string;
+  agreementId: string;
+  description: string;
+  amountMinor: number;
+  currency: string;
+  createdAt: string;
+  providerId: string | null;
+  number: string | null;
+  issuedAt: string | null;
+  lastError: string | null;
+}

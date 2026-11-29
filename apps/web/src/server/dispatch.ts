@@ -4,7 +4,11 @@ import {
   DuplicateSubmissionError,
   parseMoneyInput,
 } from "@quilla/domain";
-import type { NoticeDispatcher, Operations } from "@quilla/application";
+import type {
+  InvoiceDispatcher,
+  NoticeDispatcher,
+  Operations,
+} from "@quilla/application";
 import type { Repository } from "@quilla/database";
 import type { Actor } from "@quilla/domain";
 import type { CheckoutDetails } from "./payments/checkout";
@@ -52,6 +56,7 @@ export function createDispatcher({
   repository,
   payments,
   notices,
+  invoices,
 }: {
   resolveActor: (headers: Headers) => Promise<Actor | null>;
   operations: Operations;
@@ -59,6 +64,8 @@ export function createDispatcher({
   payments?: PaymentsGateway;
   /** Delivers prepared notices; without it nothing is ever sent. */
   notices?: NoticeDispatcher;
+  /** Issues prepared invoices; absent when the installation issues none. */
+  invoices?: InvoiceDispatcher;
 }) {
   const card = payments?.provider === "stripe" ? payments : undefined;
   /** Opens Stripe Checkout for a pending agreement. The network call happens here,
@@ -295,6 +302,22 @@ export function createDispatcher({
               : "No hay avisos pendientes.",
           };
         }
+        case "issue-invoices": {
+          requireStaff(user);
+          if (!invoices)
+            throw new DomainError("La facturación no está activada.");
+          const result = await invoices.issuePending(user.workspaceId);
+          if (result.failed)
+            return {
+              error:
+                `No se ha podido emitir ${result.failed === 1 ? "1 factura" : `${result.failed} facturas`}. ${result.error ?? ""}`.trim(),
+            };
+          return {
+            success: result.issued
+              ? `${result.issued === 1 ? "1 factura emitida" : `${result.issued} facturas emitidas`}.`
+              : "No hay facturas pendientes.",
+          };
+        }
         default:
           throw new DomainError("Esta acción no está disponible.");
       }
@@ -308,6 +331,10 @@ export function createDispatcher({
       };
     }
     // Network work starts only after the transaction above has committed.
+    if (invoices)
+      void invoices.issuePending(user.workspaceId).catch((error) => {
+        console.error("Quilla could not issue invoices", error);
+      });
     if (notices)
       void notices.sendPending(user.workspaceId).catch((error) => {
         console.error("Quilla could not send notices", error);

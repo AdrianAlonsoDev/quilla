@@ -46,8 +46,11 @@ export class Operations {
       provider: "demo",
       record: repo.insertPayment.bind(repo),
     },
+    /** True when an invoicing provider is configured: each recorded payment
+     * then prepares its invoice in the same transaction. See docs/invoicing.md. */
+    invoicing = false,
   ) {
-    const context = operationContext(repo, clock, payments);
+    const context = operationContext(repo, clock, payments, invoicing);
     const requests = new Requests(context);
     this.request = requests.request.bind(requests);
     this.createRequest = requests.createRequest.bind(requests);

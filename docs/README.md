@@ -27,6 +27,7 @@ Quilla es un CRM de código abierto: presupuestos, contratos, incidencias y chat
 | Conocer el método, las decisiones y el PDF  | [Método](metodo/README.md)                                                                    |
 | Dar contexto útil a otro agente             | [Documento de partida](metodo/para-otro-agente.md)                                            |
 | Cobrar con Stripe en vez del pago simulado  | [Pagos](payments.md)                                                                          |
+| Emitir una factura por cada pago            | [Facturas](invoicing.md)                                                                      |
 | Contribuir o evaluar un despliegue          | [Contribución](../CONTRIBUTING.md) y [seguridad](security.md)                                 |
 
 Algunos documentos son anteriores a la fase 12 y describen un producto que se presentaba con un taller de bicicletas como primer ejemplo. No sustituyen las instrucciones vigentes de [AGENTS.md](../AGENTS.md).
