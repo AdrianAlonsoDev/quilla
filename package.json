@@ -19,7 +19,8 @@
     "db:setup": "node --import tsx scripts/setup.ts",
     "db:reset": "node --import tsx scripts/setup.ts --reset",
     "test:e2e": "pnpm build && playwright test",
-    "test:e2e:run": "playwright test"
+    "test:e2e:run": "playwright test",
+    "showcase:build": "node --import tsx scripts/build-showcase.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",

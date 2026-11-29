@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quilla, el proyecto que me robaron, en abierto</title>
+    <meta
+      name="description"
+      content="Quilla es un CRM de código abierto para gestionar seguros: presupuestos, pólizas, siniestros, pagos y chat con tus clientes. El código, el vídeo y todo lo que se usó para construirlo."
+    />
+    <meta
+      property="og:title"
+      content="Quilla, el proyecto que me robaron, en abierto"
+    />
+    <meta
+      property="og:description"
+      content="Un CRM de código abierto rehecho desde cero, con el proceso entero para llevártelo."
+    />
+    <meta property="og:image" content="assets/portada.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=9" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='10' r='7' stroke='%23111'/%3E%3Cpath d='M4 20c5 3 11 3 16-2' stroke='%230f6bdc'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#inicio" aria-label="Quilla, inicio">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="10" r="7" stroke="currentColor" />
+          <path class="keel" d="M4 20c5 3 11 3 16-2" />
+        </svg>
+        Quilla
+      </a>
+      <nav class="nav__links" aria-label="Secciones">
+        <a href="#historia">La historia</a>
+        <a href="#pruebalo">Pruébalo</a>
+        <a href="#como-se-hizo">Cómo se hizo</a>
+        <a href="#ingenieria">Ingeniería</a>
+        <a href="#para-llevarte">Para llevarte</a>
+      </nav>
+      <a
+        class="btn btn--primary btn--sm"
+        href="https://github.com/AdrianAlonsoDev/quilla"
+        >Ver en GitHub</a
+      >
+    </header>
+
+    <main id="inicio">
+      <section class="section hero">
+        <div class="head">
+          <div>
+            <p class="tag"><i></i>Código abierto, licencia MIT</p>
+            <h1>El proyecto que me robaron ahora es de todos.</h1>
+          </div>
+          <p class="head__aside">
+            Pregunté en X qué hacer con él y ganó «subirlo gratis para todos».
+            Lo he rehecho desde cero y se llama Quilla: un CRM de seguros de
+            código abierto, con presupuestos, pólizas, siniestros y pagos con
+            Stripe, que arranca en local con cuatro comandos.
+          </p>
+          <div class="hero__cta">
+            <a
+              class="btn btn--primary"
+              href="https://github.com/AdrianAlonsoDev/quilla"
+              >Ver el código en GitHub</a
+            >
+            <a class="btn btn--line" href="#historia"
+              >Leer la historia completa</a
+            >
+          </div>
+        </div>
+        <div class="frame split">
+          <a
+            class="video scene"
+            id="video"
+            href="https://x.com/adrian_dev"
+            data-launch-post
+          >
+            <img
+              src="assets/portada.png"
+              alt="Portada de la aseguradora de ejemplo de Quilla, con la calculadora de precio"
+            />
+            <span class="video__play" aria-hidden="true"></span>
+            <span class="glass mono video__label"
+              >Ver el vídeo de lanzamiento en X</span
+            >
+          </a>
+          <ol class="index index--plain">
+            <li>
+              <div>
+                <span class="n">01</span
+                ><span class="index__title">Arráncalo en tu ordenador</span>
+              </div>
+              <p>
+                Cuatro comandos, sin Docker ni cuentas, y con tus claves de
+                Stripe queda listo para cobrar.
+              </p>
+              <a class="link" href="#arrancarlo">Ver los cuatro comandos</a>
+            </li>
+            <li>
+              <div>
+                <span class="n">02</span
+                ><span class="index__title">Mira cómo se hizo</span>
+              </div>
+              <p>
+                Quince fases y 39 revisiones, con lo que la IA hizo mal y cómo
+                se arregló.
+              </p>
+            </li>
+            <li>
+              <div>
+                <span class="n">03</span
+                ><span class="index__title">Llévatelo</span>
+              </div>
+              <p>
+                La guía del método, los prompts que funcionaron y una plantilla
+                para empezar tu propio proyecto.
+              </p>
+              <a class="link" href="#para-llevarte">Ir a las descargas</a>
+            </li>
+          </ol>
+        </div>
+        <dl class="frame hero__proof">
+          <div>
+            <dd class="mono">64.512</dd>
+            <dt>visualizaciones del tweet en 24 horas</dt>
+          </div>
+          <div>
+            <dd class="mono">2.326</dd>
+            <dt>votaron qué hacer con el proyecto</dt>
+          </div>
+          <div>
+            <dd class="mono">69,5 %</dd>
+            <dt>eligió «subirlo gratis para todos»</dt>
+          </div>
+          <div>
+            <dd class="mono">16 días</dd>
+            <dt>después, el código es público</dt>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section section--ink" id="historia">
+        <div class="head">
+          <div>
+            <p class="tag"><i></i>La historia completa</p>
+            <h2>Qué pasó, de 2024 a hoy.</h2>
+          </div>
+          <p class="head__aside">
+            Sin nombres ni cifras. Con esa empresa está todo hablado y cerrado.
+          </p>
+        </div>
+        <div class="frame story">
+          <article class="chapter">
+            <header>
+              <span class="mono">2024</span>
+              <h3>Una web en una semana</h3>
+            </header>
+            <p>
+              Una empresa necesitaba una web nueva en siete días para
+              presentarse en un evento importante de su sector. Era uno de mis
+              primeros proyectos como freelance y me interesaba más ganar un
+              cliente que el margen. Llegó al evento con su web.
+            </p>
+          </article>
+          <article class="chapter">
+            <header>
+              <span class="mono">2024</span>
+              <h3>Una apuesta en dos partes</h3>
+            </header>
+            <p>
+              El encargo tenía dos partes: la web y, después, el software para
+              gestionar a sus clientes. En la primera invertí de mi bolsillo más
+              de lo que cobré, contando con recuperarlo en la segunda.
+            </p>
+          </article>
+          <article class="chapter">
+            <header>
+              <span class="mono">2024 a 2026</span>
+              <h3>La segunda parte</h3>
+            </header>
+            <p>
+              Se entregó y la empresa empezó a usarla, pero el pago no llegó.
+              Hubo cambios fuera de lo acordado, retrasos y condiciones nuevas.
+              Pedí cerrarlo de forma sencilla y no hubo respuesta.
+            </p>
+          </article>
+          <article class="chapter">
+            <header>
+              <span class="mono">13 nov 2026</span>
+              <h3>El tweet</h3>
+            </header>
+            <p>
+              Este otoño acepté sus condiciones y me dijeron que había pasado
+              demasiado tiempo. Ya tenían una web nueva, hecha con IA, con el
+              mismo diseño y la misma estructura que la mía. Lo conté en X y
+              pregunté qué hacer.
+            </p>
+            <a
+              class="link"
+              href="https://x.com/adrian_dev/status/2121031440951386332"
+              >Ver el tweet</a
+            >
+          </article>
+          <article class="chapter">
+            <header>
+              <span class="mono">Nov 2026</span>
+              <h3>Cómo ha quedado</h3>
+            </header>
+            <p>
+              Les escribí para cerrarlo. La deuda queda perdonada y solo les
+              pedí que cambien el diseño de su web, para que no se confunda con
+              mi trabajo. Nos deseamos lo mejor.
+            </p>
+            <figure class="story__proof" id="proof" hidden>
+              <img
+                src="historia/acuerdo.png"
+                alt="Captura del chat en el que cerramos el acuerdo, sin nombres"
+                loading="lazy"
+              />
+            </figure>
+          </article>
+          <article class="chapter">
+            <header>
+              <span class="mono">29 nov 2026</span>
+              <h3>Lo que os dejo</h3>
+            </header>
+            <p>
+              He rehecho el proyecto desde cero, sin código, textos ni imágenes
+              de aquel encargo. Es más completo que el original y sirve para
+              aprender, reutilizar el diseño o empezar un proyecto propio.
+            </p>
+            <a class="link" href="https://github.com/AdrianAlonsoDev/quilla"
+              >Ver el código en GitHub</a
+            >
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="pruebalo">
+        <div class="head">
+          <div>
+            <p class="tag"><i></i>Pruébalo</p>
+            <h2>Calcula un viaje con las tarifas de la app.</h2>
+          </div>
+          <p class="head__aside">
+            Es el mismo cálculo con el que Quilla hace los presupuestos: un
+            precio por día según la ruta, y más barato cuanto más dura el viaje.
+            Las tarifas son inventadas.
+          </p>
+        </div>
+        <div class="frame split">
+          <div class="scene">
+            <form class="glass calc" id="calc" aria-label="Calcula tu precio">
+              <div class="calc__head mono">
+                <span>Calcula tu precio</span
+                ><span><i></i>Tarifa publicada</span>
+              </div>
+              <div class="calc__grid">
+                <label>País de origen<select id="origin"></select></label>
+                <label>País de destino<select id="destination"></select></label>
+                <label>Inicio del viaje<input type="date" id="start" /></label>
+                <label>Fin del viaje<input type="date" id="end" /></label>
+              </div>
+              <p class="calc__label">Precio del viaje</p>
+              <p class="calc__price mono" id="price" aria-live="polite">
+                39,50 €
+              </p>
+              <dl class="calc__cells">
+                <div>
+                  <dt>Días</dt>
+                  <dd class="mono" id="days">5</dd>
+                </div>
+                <div>
+                  <dt>Por día</dt>
+                  <dd class="mono" id="perday">7,90 €</dd>
+                </div>
+              </dl>
+              <a class="btn btn--white" href="#arrancarlo"
+                >Arráncalo y contrátalo de verdad →</a
+              >
+            </form>
+          </div>
+          <div class="screens">
+            <div class="tabs" role="tablist" aria-label="Pantallas de Quilla">
+              <button role="tab" aria-selected="true" data-shot="0">
+                <span class="n">01</span>El cliente contrata
+              </button>
+              <button role="tab" aria-selected="false" data-shot="1">
+                <span class="n">02</span>El equipo gestiona
+              </button>
+              <button role="tab" aria-selected="false" data-shot="2">
+                <span class="n">03</span>El chat del siniestro
+              </button>
+            </div>
+            <figure class="shot" data-shot="0">
+              <img
+                src="assets/customer-review.png"
+                alt="Área de cliente: resumen de un viaje profesional con el precio estimado"
+                loading="lazy"
+              />
+              <figcaption>
+                Viaje, profesional, resumen, presupuesto y pago, con el precio a
+                la vista desde el primer paso.
+              </figcaption>
+            </figure>
+            <figure class="shot" data-shot="1" hidden>
+              <img
+                src="assets/team-pending.png"
+                alt="Panel del equipo con pólizas en vigor, lo cobrado y los pendientes"
+                loading="lazy"
+              />
+              <figcaption>
+                Al entrar: pólizas en vigor, lo cobrado en 30 días y siniestros
+                en curso. Debajo, lo que espera al equipo.
+              </figcaption>
+            </figure>
+            <figure class="shot" data-shot="2" hidden>
+              <img
+                src="assets/claim-conversation.png"
+                alt="Conversación de un siniestro con nota interna y documentos"
+                loading="lazy"
+              />
+              <figcaption>
+                Cada siniestro con su conversación, sus documentos y notas que
+                solo ve el equipo.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="frame split code" id="arrancarlo">
+          <pre><code>$ git clone https://github.com/AdrianAlonsoDev/quilla.git && cd quilla
+$ pnpm install --frozen-lockfile
+$ pnpm db:setup
+$ pnpm dev</code></pre>
+          <div class="code__side">
+            <p>
+              Necesitas Node 22 y pnpm 11. Abre
+              <span class="mono">localhost:3210</span> y entra como cliente
+              (<span class="mono">mira@quilla.test</span>) o como administrador
+              (<span class="mono">team@quilla.test</span>), con la contraseña
+              <span class="mono">SetSail2026!</span>.
+            </p>
+            <p>
+              Sin configurar nada, el pago es simulado y los correos salen por
+              la consola. Con tus claves de Stripe y Resend, cobra y envía de
+              verdad.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--soft" id="como-se-hizo">
+        <div class="head">
+          <div>
+            <p class="tag"><i></i>Cómo se hizo</p>
+            <h2>Lo construí con dos IAs, y se equivocaron bastante.</h2>
+          </div>
+          <p class="head__aside">
+            Hoy escribir el código es la parte rápida. El tiempo se va en
+            decidir qué pedir, revisar lo que sale y descartar lo que no vale.
+            Estos son los momentos en los que la IA se equivocó y cómo se
+            corrigió.
+          </p>
+        </div>
+        <div class="rule frame">
+          <p class="mono rule__label">La regla de cada fase</p>
+          <p class="rule__text">
+            «Antes de construir cada fase, escribe los criterios de aceptación
+            como tareas de una persona, no como "la pantalla existe".»
+          </p>
+        </div>
+        <ol class="frame moments">
+          <li>
+            <span class="n">Fase 01</span
+            ><span class="chip mono">Más de 20 fallos</span>
+            <h3>La base, antes que las pantallas</h3>
+            <p>
+              El negocio vive separado de la web y de la base de datos, y aun
+              así la primera revisión encontró más de veinte fallos: días mal
+              contados alrededor de la medianoche, pagos e historial que se
+              podían modificar, etc.
+            </p>
+          </li>
+          <li>
+            <span class="n">Fase 03</span><span class="chip mono">Tirado</span>
+            <h3>El primer diseño, a la basura</h3>
+            <p>
+              Parecía un trabajo académico, en crema y con letra de serifa, y lo
+              tiré. El segundo salió de cuatro imágenes de referencia que le
+              pasé tal cual, sin describirlas.
+            </p>
+          </li>
+          <li>
+            <span class="n">Fase 06</span
+            ><span class="chip mono">Aprobado retirado</span>
+            <h3>Me dio el aprobado mirando dos capturas</h3>
+            <p>
+              La IA dio por buena toda la experiencia después de ver dos
+              capturas de una ventana. Luego la usamos y había un selector de
+              1.030 píxeles de ancho, un menú de doce entradas mezcladas y, en
+              el móvil, solo dos a la vista, así que retiramos el aprobado.
+            </p>
+          </li>
+          <li>
+            <span class="n">Fases 07 y 12</span
+            ><span class="chip mono">Revertido</span>
+            <h3>La IA cambió el ejemplo</h3>
+            <p>
+              Eligió un taller de bicis como ejemplo principal. Funcionaba, pero
+              ya no se parecía al proyecto original y la historia perdía verdad,
+              así que volvimos al seguro marítimo.
+            </p>
+          </li>
+          <li>
+            <span class="n">Fase 09</span
+            ><span class="chip mono">A prueba</span>
+            <h3>Intenta romperlo</h3>
+            <p>
+              Desde la propia app puedes intentar romper cinco cosas, como
+              entrar en lo de otro cliente o duplicar un envío. Si la
+              comprobación falla por su cuenta, sale «sin comprobar» y nunca
+              «superada».
+            </p>
+          </li>
+          <li>
+            <span class="n">Fase 10</span><span class="chip mono">3 de 3</span>
+            <h3>Tres desconocidos y un README</h3>
+            <p>
+              Tres agentes nuevos, sin más contexto que el README, lo instalaron
+              e hicieron cinco tareas de cliente y de equipo. Lo que les frenó
+              se arregló y se volvió a probar.
+            </p>
+          </li>
+          <li>
+            <span class="n">Fase 13</span><span class="chip mono">Rehecho</span>
+            <h3>Mi frase acabó de titular</h3>
+            <p>
+              Pedí «una frase que diga qué es Quilla» para la portada, y la IA
+              puso de titular «Quilla es un sistema de gestión de seguros
+              marítimos, de código abierto, que puedes adaptar a tu negocio».
+              Una portada que explicaba el software, así que la cambié por la
+              web de una aseguradora con la calculadora arriba.
+            </p>
+          </li>
+          <li>
+            <span class="n">Fase 15</span
+            ><span class="chip mono">Sin probar en real</span>
+            <h3>Pagos con Stripe, sin fingir ninguno</h3>
+            <p>
+              Stripe con tres modos (simulado, pruebas y real). Si Stripe está
+              configurado y falla, ves el error, y nunca se apunta un pago
+              simulado en su lugar. Está hecho siguiendo la documentación de
+              Stripe pero todavía sin probar contra una cuenta real, así que si
+              falla, abre una issue.
+            </p>
+          </li>
+        </ol>
+        <p class="fine">
+          El resumen de las quince fases está en
+          <a class="link" href="kit/fases-destiladas.md">fases destiladas</a>,
+          en las descargas.
+        </p>
+      </section>
+
+      <section class="section section--ink" id="ingenieria">
+        <div class="head">
+          <div>
+            <p class="tag"><i></i>Ingeniería</p>
+            <h2>Lo que está probado, y cómo lo compruebas tú.</h2>
+          </div>
+          <p class="head__aside">
+            Es un negocio de ejemplo, pero está hecho para aguantar lo que pasa
+            cuando hay clientes: un doble clic, un cliente curioso, un fallo a
+            mitad de un pago, etc. Las cinco primeras garantías las puedes
+            intentar romper tú desde la app.
+          </p>
+        </div>
+        <div class="frame stats">
+          <div>
+            <strong class="mono">181</strong><span>pruebas automáticas</span>
+          </div>
+          <div>
+            <strong class="mono">23</strong
+            ><span>recorridos en el navegador</span>
+          </div>
+          <div>
+            <strong class="mono">39</strong><span>revisiones guardadas</span>
+          </div>
+          <div>
+            <strong class="mono">15</strong><span>fases documentadas</span>
+          </div>
+        </div>
+        <ol class="frame thirds guarantees">
+          <li>
+            <span class="n">01</span>
+            <h3>Una solicitud, aunque pulses dos veces</h3>
+            <p>El mismo envío vuelve al registro que ya existe.</p>
+          </li>
+          <li>
+            <span class="n">02</span>
+            <h3>Cada cliente ve lo suyo</h3>
+            <p>Los permisos se comprueban siempre en el servidor.</p>
+          </li>
+          <li>
+            <span class="n">03</span>
+            <h3>Todo se guarda o nada se guarda</h3>
+            <p>Un fallo a mitad de una aceptación la deshace entera.</p>
+          </li>
+          <li>
+            <span class="n">04</span>
+            <h3>Dos ediciones no se pisan</h3>
+            <p>Una revisión antigua no puede sobrescribir la nueva.</p>
+          </li>
+          <li>
+            <span class="n">05</span>
+            <h3>Lo aceptado conserva su precio</h3>
+            <p>Cambiar las tarifas deja intacto lo que ya se contrató.</p>
+          </li>
+          <li>
+            <span class="n">06</span>
+            <h3>Un pago, una vez</h3>
+            <p>
+              Stripe puede avisar dos veces del mismo cobro, y Quilla lo apunta
+              una sola vez.
+            </p>
+          </li>
+        </ol>
+        <div class="frame split arch">
+          <div class="arch__diagram" aria-label="Cómo está montado Quilla">
+            <div class="box box--web">
+              <span class="mono">apps/web</span>Next.js: portada, área de
+              cliente, panel y editor
+            </div>
+            <div class="arrow">↓</div>
+            <div class="box">
+              <span class="mono">packages/application</span>Casos de uso y
+              permisos
+            </div>
+            <div class="arrow">↓</div>
+            <div class="box box--core">
+              <span class="mono">packages/domain</span>Reglas puras: plantillas,
+              precios, estados
+            </div>
+            <div class="row">
+              <div class="box">
+                <span class="mono">packages/database</span>SQLite y migraciones
+              </div>
+              <div class="box">
+                <span class="mono">packages/auth</span>Better Auth
+              </div>
+            </div>
+          </div>
+          <div class="code__side">
+            <p>
+              Las reglas del negocio (precios, estados, plantillas) están
+              separadas de la web y de la base de datos, así que se prueban sin
+              navegador ni servidor.
+            </p>
+            <p>
+              TypeScript estricto y SQLite sin servidor, con Stripe y Resend
+              solo si los quieres. Para arrancarlo no hace falta Docker ni
+              ninguna cuenta.
+            </p>
+            <a
+              class="link"
+              href="https://github.com/AdrianAlonsoDev/quilla/blob/main/docs/architecture.md"
+              >Leer la arquitectura</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="para-llevarte">
+        <div class="head">
+          <div>
+            <p class="tag"><i></i>Para llevarte</p>
+            <h2>Aquí está todo lo que usé para hacerlo.</h2>
+          </div>
+          <p class="head__aside">
+            Sin registro ni correo, se descarga directamente. Las conversaciones
+            literales no las subo porque tienen datos de otra gente, así que las
+            he destilado en archivos que puedes leer o pasarle a tu IA.
+          </p>
+        </div>
+        <ol class="frame kit">
+          <li>
+            <span class="n">MD</span>
+            <h3>Los prompts que funcionaron</h3>
+            <p>
+              El encargo de fase, el de revisión, la crítica independiente y el
+              panel de jueces, y por qué funciona cada uno.
+            </p>
+            <a class="btn btn--line" href="kit/prompts.md" download
+              >Descargar</a
+            >
+          </li>
+          <li>
+            <span class="n">MD</span>
+            <h3>Un AGENTS.md para arrancar</h3>
+            <p>
+              Las reglas de trabajo de Quilla convertidas en plantilla:
+              responsabilidades, fases, invariantes y qué cuenta como hecho.
+            </p>
+            <a class="btn btn--line" href="kit/AGENTS-plantilla.md" download
+              >Descargar</a
+            >
+          </li>
+          <li>
+            <span class="n">MD</span>
+            <h3>Las quince fases, destiladas</h3>
+            <p>
+              Qué se pidió, qué hizo la IA, qué falló y qué se cambió en cada
+              fase. Dáselo a tu IA antes de empezar algo parecido.
+            </p>
+            <a class="btn btn--line" href="kit/fases-destiladas.md" download
+              >Descargar</a
+            >
+          </li>
+          <li>
+            <span class="n">PDF</span>
+            <h3>La guía del método</h3>
+            <p>
+              Cómo se reparte el trabajo entre las IAs y la persona, cuándo se
+              cierra una fase y qué cuenta como prueba.
+            </p>
+            <a class="btn btn--line" href="kit/quilla-metodo.pdf" download
+              >Descargar</a
+            >
+          </li>
+          <li>
+            <span class="n">JSON</span>
+            <h3>Tres plantillas de negocio</h3>
+            <p>
+              Seguro marítimo, taller de bicicletas y seguro de coche:
+              preguntas, precios, duración y condiciones, listas para el editor.
+            </p>
+            <a
+              class="btn btn--line"
+              href="kit/plantillas-de-negocio.json"
+              download
+              >Descargar</a
+            >
+          </li>
+          <li class="kit__soon">
+            <span class="n">Vídeo</span>
+            <h3>El vídeo de lanzamiento, por dentro</h3>
+            <p>
+              Su código, el guion, cómo lo monté y quién me pasó las
+              herramientas cuando pedí ayuda en X.
+            </p>
+            <span class="btn btn--line" aria-disabled="true"
+              >Llega con el vídeo</span
+            >
+          </li>
+        </ol>
+      </section>
+
+      <section class="section close">
+        <div class="frame">
+          <div class="scene close__scene">
+            <div class="glass close__card">
+              <h2>Si montas algo con él, mándamelo y le echo un ojo.</h2>
+              <p>
+                El código ya es tuyo, y si algo falla, abre una issue o una PR.
+              </p>
+              <div class="close__cta">
+                <a
+                  class="btn btn--white"
+                  href="https://github.com/AdrianAlonsoDev/quilla"
+                  >Ver el código en GitHub →</a
+                >
+                <a class="btn btn--glass" href="https://x.com/adrian_dev"
+                  >Escríbeme en X</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Quilla tiene licencia MIT y es un negocio de ejemplo con datos
+        ficticios, hecho por
+        <a href="https://x.com/adrian_dev">@adrian_dev</a>.
+      </p>
+      <nav aria-label="Pie de página">
+        <a href="https://github.com/AdrianAlonsoDev/quilla">GitHub</a>
+        <a
+          href="https://github.com/AdrianAlonsoDev/quilla/blob/main/docs/payments.md"
+          >Pagos</a
+        >
+        <a href="https://github.com/AdrianAlonsoDev/quilla/blob/main/README.md"
+          >README</a
+        >
+      </nav>
+    </footer>
+    <script src="app.js?v=9"></script>
+  </body>
+</html>
