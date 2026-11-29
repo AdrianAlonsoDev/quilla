@@ -47,13 +47,13 @@ The application at this checkpoint is the reviewed phase 09 implementation. The 
 
 ## Hosted Linux validation · 17 November 2026
 
-[Run 44040807868](https://github.com/AdrianAlonsoDev/quilla/actions/runs/44040807868) succeeded on an earlier commit, `4802cc9e9053631531a7f939dd6035ae2077be81`. The runner reported Ubuntu 26.04.1, Node 22.23.3 and pnpm 11.3.0. Installation used the committed lockfile; formatting, strict types, all 126 unit/integration tests, all three supplied template scenarios, the production build and all 20 Chromium journeys passed. The browser phase took 1.2 minutes; the job took 2m48s.
+A hosted GitHub Actions run succeeded on 17 November 2026, on a revision that predates this repository's published history. Its log and commit cannot be opened from here, so this section stands as a written record and not as a link. The runner reported Ubuntu 26.04.1, Node 22.23.3 and pnpm 11.3.0. Installation used the committed lockfile; formatting, strict types, all 126 unit/integration tests, all three supplied template scenarios, the production build and all 20 Chromium journeys passed. The browser phase took 1.2 minutes; the job took 2m48s.
 
 There were two earlier hosted failures: README promise drift and an early URL snapshot in the two-tab test. The README was aligned with the application; the browser test now waits for the draft URL and confirms both starting values. The app code, dependency lockfile and protection assertions were unchanged. Fable reviewed the test diff. Local verification after that correction: five focused repetitions and the complete 20-journey production-build suite (32.5 s).
 
 The runner also emitted a deprecation annotation for the JavaScript runtime declared by `pnpm/action-setup@v4`, which GitHub executed under Node 24. Application/test Node remained 22.23.3. This does not fail the run, but workflow dependency maintenance remains necessary. The moving `ubuntu-latest` image is evidence for the reported image, not every Linux distribution.
 
-This record refers to that exact commit. Subsequent evidence-only documentation commits do not extend the runtime claim; consult [Actions](https://github.com/AdrianAlonsoDev/quilla/actions) for their own final results. A green run is not production or cross-browser certification.
+This record refers to that earlier revision only. Later commits do not inherit its result; consult [Actions](https://github.com/AdrianAlonsoDev/quilla/actions) for the runs of the same workflow on the current history. A green run is not production or cross-browser certification.
 
 ## Review and first use
 

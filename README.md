@@ -4,7 +4,9 @@
 
 **Quilla es un CRM de código abierto: presupuestos, contratos, incidencias y chat con tus clientes, listo para adaptarlo a tu negocio.**
 
-[Pruébalo](#pruébalo-en-cuatro-comandos) · [Qué hay dentro](#qué-hay-dentro) · [Adáptalo a tu negocio](#adáptalo-a-tu-negocio) · [Para desarrolladores](#para-desarrolladores) · [Alcance](#alcance)
+[Pruébalo](#pruébalo-en-cuatro-comandos) · [Qué hay dentro](#qué-hay-dentro) · [Adáptalo a tu negocio](#adáptalo-a-tu-negocio) · [Para desarrolladores](#para-desarrolladores) · [Para llevarte](#para-llevarte) · [Alcance](#alcance)
+
+[Presentación](https://adrianalonsodev.github.io/quilla/) · [Vídeo de lanzamiento](https://x.com/adrian_dev/status/2126994600220839968) · [La votación en X](https://x.com/adrian_dev/status/2121031440951386332)
 
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-111111)
 ![Node 22](https://img.shields.io/badge/node-22-111111)
@@ -16,9 +18,11 @@
 
 </div>
 
-Una aseguradora de ejemplo con las tres caras de un negocio de verdad. La web pública te da el precio del viaje antes de pedirte un solo dato, el área de cliente lleva la contratación en cinco pasos y cobra con tarjeta a través de Stripe, y el panel del equipo abre con las pólizas en vigor, lo cobrado y lo que falta por atender. Arranca con un mes de actividad dentro: catorce clientes, catorce pólizas en distintos estados, un siniestro en revisión y una conversación a medias.
+Nació de un proyecto real. Unos clientes me encargaron un proyecto, me pagaron la primera parte y, cuando tocaba pagar la segunda, lo rehicieron con IA. El 13 de noviembre de 2026 [lo conté en X](https://x.com/adrian_dev/status/2121031440951386332) y pregunté qué hacer con él: en 24 horas votaron 2.326 personas y el 69,5 % eligió «subirlo gratis para todos». Lo he rehecho desde cero, sin código, textos ni imágenes de aquel encargo, y esto es Quilla. La historia completa y cómo se hizo están en [la presentación](https://adrianalonsodev.github.io/quilla/).
 
-Nació de un proyecto real. Todo lo que ves aquí es de ejemplo: datos ficticios y ninguna póliza real. Si no configuras nada, el pago es simulado; con tus claves de Stripe cobra de verdad.
+Dentro hay una aseguradora de ejemplo con las tres caras de un negocio de verdad. La web pública te da el precio del viaje antes de pedirte un solo dato, el área de cliente lleva la contratación en cinco pasos y cobra con tarjeta a través de Stripe, y el panel del equipo abre con las pólizas en vigor, lo cobrado y lo que falta por atender. Arranca con un mes de actividad dentro: catorce clientes, catorce pólizas en distintos estados, un siniestro en revisión y una conversación a medias.
+
+Todo lo que ves aquí es de ejemplo: datos ficticios y ninguna póliza real. Si no configuras nada, el pago es simulado; con tus claves de Stripe cobra de verdad.
 
 ## Pruébalo en cuatro comandos
 
@@ -59,7 +63,10 @@ Al entrar ve el negocio de un vistazo: pólizas en vigor, lo cobrado en los últ
 
 ### 3. El cobro, el recibo y los avisos
 
-Con Stripe configurado, el cliente paga con tarjeta en la página de pago de Stripe, y Quilla da el pago por bueno solo cuando Stripe lo confirma con su aviso firmado. Después el equipo revisa los datos y activa la póliza. Cada pago tiene su recibo para imprimir o guardar en PDF, y los avisos al cliente (presupuesto listo, pago recibido, respuestas del equipo) salen por correo con Resend o, por defecto, se escriben en la consola del servidor.
+- **Cobro.** Con Stripe configurado, el cliente paga con tarjeta en la página de pago de Stripe. Quilla da el pago por bueno solo cuando Stripe lo confirma con su aviso firmado.
+- **Activación.** Después del pago, el equipo revisa los datos y activa la póliza.
+- **Recibo.** Cada pago tiene el suyo, para imprimir o guardar en PDF.
+- **Avisos al cliente.** Presupuesto listo, pago recibido y respuestas del equipo. Salen por correo con Resend o, por defecto, se escriben en la consola del servidor.
 
 | Modo                   | Qué hace                                        | Qué necesitas                                       |
 | ---------------------- | ----------------------------------------------- | --------------------------------------------------- |
@@ -67,7 +74,10 @@ Con Stripe configurado, el cliente paga con tarjeta en la página de pago de Str
 | Stripe en pruebas      | Cobra con las tarjetas de prueba de Stripe      | `PAYMENTS_PROVIDER=stripe` y tus claves `sk_test_`  |
 | Stripe real            | Cobra dinero de verdad                          | Claves `sk_live_`, `STRIPE_ALLOW_LIVE=true` y https |
 
-Si Stripe está configurado y falla, Quilla enseña el error: nunca pasa a pago simulado por su cuenta. Está escrito siguiendo la documentación de Stripe y cubierto por pruebas, pero todavía no se ha probado contra una cuenta real; si algo falla, abre una issue o una PR. [Pagos](docs/payments.md) · [Correo](docs/email.md).
+- Si Stripe está configurado y falla, Quilla enseña el error. Nunca pasa a pago simulado por su cuenta.
+- El cobro con Stripe está escrito siguiendo su documentación y cubierto por pruebas, pero todavía no se ha probado contra una cuenta real. Si algo falla, abre una issue o una PR.
+
+[Pagos](docs/payments.md) · [Correo](docs/email.md).
 
 ### 4. El chat
 
@@ -100,12 +110,28 @@ El menú toma sus nombres de lo publicado, así que un taller verá «Planes de 
 | `packages/auth`        | Inicio de sesión con Better Auth                            |
 | `packages/ui`          | Componentes y estilos compartidos                           |
 
-`pnpm check` pasa los tipos y las pruebas, y `pnpm test:e2e` compila para producción y recorre la aplicación en Chromium. [Arquitectura](docs/architecture.md) · [Diseño](docs/design.md) · [Contribuir](CONTRIBUTING.md).
+`pnpm check` pasa los tipos y las 181 pruebas automáticas, y `pnpm test:e2e` compila para producción y hace 23 recorridos de extremo a extremo en Chromium. [Arquitectura](docs/architecture.md) · [Diseño](docs/design.md) · [Contribuir](CONTRIBUTING.md).
 
-**Método.** Un prototipo hecho con IA sirve para empezar. Para atender clientes de verdad hace falta además ingeniería dirigida y revisada, y Quilla se construyó así: un agente que implementa, otro que revisa y una persona que decide. [Proceso y PDF](docs/metodo/README.md).
+**Método.** Quilla se construyó con un agente que implementa, otro que revisa y una persona que decide. [Proceso y PDF](docs/metodo/README.md).
 
 [Toda la documentación](docs/README.md).
 
+## Para llevarte
+
+Los archivos que usé para construirlo, para leerlos o pasárselos a tu IA:
+
+- [Los prompts que funcionaron](showcase/kit/prompts.md). El encargo de fase, el de revisión, la crítica independiente y el panel de jueces, y por qué funciona cada uno.
+- [Una plantilla de AGENTS.md](showcase/kit/AGENTS-plantilla.md). Las reglas de trabajo de Quilla convertidas en plantilla: responsabilidades, fases, invariantes y qué cuenta como hecho.
+- [Las quince fases, destiladas](showcase/kit/fases-destiladas.md). Qué se pidió, qué hizo la IA, qué falló y qué se cambió en cada fase.
+- [La guía del método en PDF](docs/metodo/quilla-metodo.pdf), con [el mismo contenido en Markdown](docs/metodo/guia.md). Cómo se reparte el trabajo entre las IAs y la persona, cuándo se cierra una fase y qué cuenta como prueba.
+- [Tres plantillas de negocio en JSON](https://adrianalonsodev.github.io/quilla/kit/plantillas-de-negocio.json). Seguro marítimo, taller de bicicletas y seguro de coche, con sus preguntas, precios, duración y condiciones. El archivo se genera al publicar la presentación a partir de `packages/domain`.
+
 ## Alcance
 
-Quilla funciona en local con datos ficticios. Por defecto el pago es simulado y los correos se escriben en la consola; con Stripe y Resend configurados cobra y envía de verdad. No se emiten seguros reales: las páginas de privacidad y condiciones son plantillas para que las revise un abogado. El seguro de ejemplo cubre a un profesional durante un viaje de trabajo, y no cubre el casco del barco ni la mercancía. Reembolsos desde la app, firma electrónica, renovaciones, varios negocios en una instalación y operación en producción requieren desarrollo adicional. [Producto](docs/product.md) · [Seguridad](docs/security.md) · [Licencia MIT](LICENSE).
+- **Datos.** Quilla funciona en local con datos ficticios.
+- **Pagos y correo.** Por defecto el pago es simulado y los correos se escriben en la consola. Con Stripe y Resend configurados, cobra y envía de verdad. El cobro con Stripe todavía no se ha probado contra una cuenta real.
+- **Seguros.** No se emiten seguros reales. Las páginas de privacidad y condiciones son plantillas para que las revise un abogado.
+- **Cobertura del ejemplo.** El seguro de ejemplo cubre a un profesional durante un viaje de trabajo. No cubre el casco del barco ni la mercancía.
+- **Requiere desarrollo adicional.** Reembolsos desde la app, firma electrónica, renovaciones, varios negocios en una instalación y operación en producción.
+
+[Producto](docs/product.md) · [Seguridad](docs/security.md) · [Licencia MIT](LICENSE).
