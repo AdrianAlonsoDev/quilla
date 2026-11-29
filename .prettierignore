@@ -3,3 +3,5 @@ node_modules
 .data
 output
 pnpm-lock.yaml
+trailer/index.html
+trailer/grabar-voz/index.html

@@ -1,0 +1,14 @@
+# Lo que no va en el repositorio: recursos de terceros, voz, mezclas y renders.
+node_modules/
+.hyperframes/
+renders/
+assets/music/
+assets/sfx/
+assets/clips/
+assets/vo/
+assets/img/
+assets/mix.wav
+assets/mix-raw.wav
+grabar-voz/tomas/
+grabar-voz/voz/
+grabar-voz/ejemplo/

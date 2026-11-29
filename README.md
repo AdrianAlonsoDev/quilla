@@ -125,6 +125,7 @@ Los archivos que usé para construirlo, para leerlos o pasárselos a tu IA:
 - [Las quince fases, destiladas](showcase/kit/fases-destiladas.md). Qué se pidió, qué hizo la IA, qué falló y qué se cambió en cada fase.
 - [La guía del método en PDF](docs/metodo/quilla-metodo.pdf), con [el mismo contenido en Markdown](docs/metodo/guia.md). Cómo se reparte el trabajo entre las IAs y la persona, cuándo se cierra una fase y qué cuenta como prueba.
 - [Tres plantillas de negocio en JSON](https://adrianalonsodev.github.io/quilla/kit/plantillas-de-negocio.json). Seguro marítimo, taller de bicicletas y seguro de coche, con sus preguntas, precios, duración y condiciones. El archivo se genera al publicar la presentación a partir de `packages/domain`.
+- [El tráiler de lanzamiento, por dentro](trailer/README.md). La página HTML del vídeo, el script que mezcla el sonido, el guion y la web con la que se grabó la voz.
 
 ## Alcance
 

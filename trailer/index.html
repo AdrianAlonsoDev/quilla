@@ -1,0 +1,2445 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Geist";
+        src: url("assets/fonts/geist-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: "Geist";
+        src: url("assets/fonts/geist-latin-ext-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        unicode-range: U+0100-024F;
+      }
+      @font-face {
+        font-family: "Geist Mono";
+        src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      :root {
+        --ink: #111111;
+        --ink-2: #5e5e5a;
+        --ink-3: #8a8a85;
+        --line: #e3e3e0;
+        --line-strong: #cfcfcb;
+        --paper: #ffffff;
+        --paper-2: #f5f5f3;
+        --sky: #0f6bdc;
+        --sky-top: #1f7bea;
+        --glass: rgba(64, 138, 226, 0.34);
+        --glass-line: rgba(255, 255, 255, 0.55);
+        --lilac: #f6eefa;
+        --lilac-ink: #7a3f99;
+        --sans: "Geist", system-ui, sans-serif;
+        --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        font-family: var(--sans);
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        -webkit-font-smoothing: antialiased;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .mono {
+        font-family: var(--mono);
+      }
+      .label {
+        font-family: var(--mono);
+        font-size: 20px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .sq {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        background: currentColor;
+        margin-right: 14px;
+        vertical-align: 1px;
+      }
+      /* chapter header: label left, handle right */
+      .head {
+        position: absolute;
+        top: 64px;
+        left: 96px;
+        right: 96px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .on-sky .head,
+      .on-sky {
+        color: #fff;
+      }
+      /* the frame: hairline box with a square mark at each corner */
+      .frame {
+        position: absolute;
+        border: 1px solid var(--line);
+      }
+      .frame::after {
+        --m: linear-gradient(var(--ink), var(--ink));
+        content: "";
+        position: absolute;
+        inset: -5px;
+        background:
+          var(--m) 0 0 / 9px 9px no-repeat,
+          var(--m) 100% 0 / 9px 9px no-repeat,
+          var(--m) 0 100% / 9px 9px no-repeat,
+          var(--m) 100% 100% / 9px 9px no-repeat;
+        pointer-events: none;
+      }
+      .frame.white {
+        border-color: rgba(255, 255, 255, 0.45);
+      }
+      .frame.white::after {
+        --m: linear-gradient(#fff, #fff);
+      }
+      .sky {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        background: var(--sky-top);
+      }
+      .grain {
+        position: absolute;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        mix-blend-mode: soft-light;
+        opacity: 0.5;
+      }
+      .glass {
+        background: var(--glass);
+        border: 1px solid var(--glass-line);
+        backdrop-filter: blur(22px) saturate(1.25);
+        -webkit-backdrop-filter: blur(22px) saturate(1.25);
+        color: #fff;
+      }
+      /* subtitles */
+      .sub {
+        position: absolute;
+        left: 50%;
+        bottom: 56px;
+        transform: translateX(-50%);
+        max-width: 1700px;
+        padding: 14px 28px 17px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 54px;
+        line-height: 1.2;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        text-align: center;
+        white-space: nowrap;
+        z-index: 50;
+      }
+      .big {
+        font-size: 168px;
+        line-height: 0.98;
+        font-weight: 400;
+        letter-spacing: -0.05em;
+      }
+      .ch {
+        display: inline-block;
+        opacity: 0;
+      }
+      .mark-svg {
+        overflow: visible;
+      }
+
+      /* ---------- S1 hook */
+      #s1 .hookwrap {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        text-align: center;
+        top: 300px;
+      }
+      #s1 .slice {
+        width: 1920px;
+        text-align: center;
+      }
+      #s1 .ghost {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        text-align: center;
+        top: 300px;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--sky);
+        opacity: 0;
+      }
+      #s1 .ghost-tag {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        text-align: center;
+        top: 965px;
+        color: var(--sky);
+        opacity: 0;
+      }
+      #s1 .cursor-bar {
+        display: inline-block;
+        width: 10px;
+        height: 150px;
+        background: var(--sky);
+        vertical-align: -18px;
+        margin-left: 8px;
+      }
+
+      /* ---------- S2 story */
+      #s2 .frame {
+        left: 160px;
+        top: 200px;
+        width: 1600px;
+        height: 620px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      #s2 .rows {
+        display: flex;
+        flex-direction: column;
+      }
+      #s2 .row {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        padding: 0 48px;
+        border-top: 1px solid var(--line);
+        opacity: 0.18;
+      }
+      #s2 .row:first-child {
+        border-top: 0;
+      }
+      #s2 .row .n {
+        font-family: var(--mono);
+        font-size: 18px;
+        color: var(--ink-3);
+        width: 40px;
+      }
+      #s2 .row .t {
+        font-size: 44px;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+      #s2 .row .box {
+        margin-left: auto;
+        width: 14px;
+        height: 14px;
+        border: 1.5px solid var(--ink-3);
+      }
+      #s2 .row .box i {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: var(--ink);
+        transform: scale(0);
+      }
+      #s2 .stage {
+        position: relative;
+        border-left: 1px solid var(--line);
+        overflow: hidden;
+      }
+      #s2 .stage .sky {
+        object-position: 70% 80%;
+      }
+      .win {
+        position: absolute;
+        width: 440px;
+        height: 300px;
+        border: 1px solid var(--glass-line);
+        background: rgba(64, 138, 226, 0.3);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        color: #fff;
+        padding: 22px 24px;
+      }
+      .win .bar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 22px;
+      }
+      .win .bar i {
+        width: 9px;
+        height: 9px;
+        background: rgba(255, 255, 255, 0.8);
+      }
+      .win .ln {
+        height: 14px;
+        margin-bottom: 14px;
+        background: rgba(255, 255, 255, 0.55);
+        transform-origin: left;
+      }
+      .cal {
+        position: absolute;
+        left: 150px;
+        top: 150px;
+        width: 500px;
+      }
+      .cal .days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 10px;
+      }
+      .cal .d {
+        height: 92px;
+        border: 1px solid var(--glass-line);
+        background: rgba(255, 255, 255, 0.1);
+        position: relative;
+        font-family: var(--mono);
+        font-size: 16px;
+        padding: 8px 10px;
+        color: #fff;
+      }
+      .cal .d b {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.92);
+        transform: scaleY(0);
+        transform-origin: bottom;
+      }
+      .cal .ok {
+        margin-top: 26px;
+        font-family: var(--mono);
+        font-size: 18px;
+        letter-spacing: 0.1em;
+        color: #fff;
+        opacity: 0;
+      }
+
+      /* ---------- S3 tweet + poll */
+      #s3 {
+        background: var(--paper-2);
+      }
+      #s3 .frame {
+        left: 160px;
+        top: 190px;
+        width: 1600px;
+        height: 640px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: var(--paper);
+      }
+      #s3 .tweet {
+        padding: 56px 56px;
+      }
+      #s3 .who {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 34px;
+      }
+      #s3 .av {
+        width: 64px;
+        height: 64px;
+        background: var(--ink);
+        display: grid;
+        place-items: center;
+      }
+      #s3 .who b {
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      #s3 .who span {
+        display: block;
+        font-family: var(--mono);
+        font-size: 18px;
+        color: var(--ink-3);
+        margin-top: 4px;
+      }
+      #s3 .body {
+        font-size: 40px;
+        line-height: 1.22;
+        letter-spacing: -0.025em;
+      }
+      #s3 .body small {
+        display: block;
+        margin-top: 26px;
+        font-size: 30px;
+        color: var(--ink-2);
+        letter-spacing: -0.015em;
+      }
+      #s3 .views {
+        margin-top: 46px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+      }
+      #s3 .views b {
+        font-family: var(--mono);
+        font-weight: 400;
+        font-size: 56px;
+        letter-spacing: -0.03em;
+      }
+      #s3 .poll {
+        border-left: 1px solid var(--line);
+        padding: 56px 56px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      #s3 .opt {
+        position: relative;
+        height: 74px;
+        border: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 22px;
+        font-size: 28px;
+        letter-spacing: -0.015em;
+        overflow: hidden;
+      }
+      #s3 .opt .fill {
+        position: absolute;
+        inset: 0;
+        background: var(--paper-2);
+        transform-origin: left;
+      }
+      #s3 .opt.win1 .fill {
+        background: var(--sky);
+      }
+      #s3 .opt span,
+      #s3 .opt em {
+        position: relative;
+        font-style: normal;
+      }
+      #s3 .opt em {
+        font-family: var(--mono);
+        font-size: 24px;
+      }
+      #s3 .total {
+        margin-top: auto;
+        color: var(--ink-3);
+      }
+
+      /* ---------- S4 reveal */
+      #s4-sky {
+        object-position: 0% 100%;
+        transform-origin: 0% 100%;
+      }
+      #s4 .copy {
+        position: absolute;
+        left: 160px;
+        top: 330px;
+        color: #fff;
+      }
+      #s4 .logo {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        gap: 40px;
+        color: #fff;
+      }
+      #s4 .logo .word {
+        font-size: 210px;
+        font-weight: 600;
+        letter-spacing: -0.05em;
+        line-height: 1;
+      }
+      #s4 .tagline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 700px;
+        text-align: center;
+        color: #fff;
+        opacity: 0;
+      }
+
+      /* ---------- S5 calculator */
+      #s5 .sky {
+        object-position: 0% 100%;
+        transform-origin: 0% 100%;
+      }
+      #s5 .left {
+        position: absolute;
+        left: 160px;
+        top: 300px;
+        color: #fff;
+      }
+      #s5 .left .l {
+        font-size: 96px;
+        line-height: 1.02;
+        letter-spacing: -0.045em;
+        opacity: 0;
+      }
+      .q-card {
+        position: absolute;
+        right: 180px;
+        top: 150px;
+        width: 640px;
+        padding: 34px;
+        display: grid;
+        gap: 20px;
+      }
+      .q-head {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 17px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .q-head i {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        background: #fff;
+        margin-right: 10px;
+      }
+      .q-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .q-f span {
+        display: block;
+        font-size: 18px;
+        opacity: 0.85;
+        margin-bottom: 7px;
+      }
+      .q-f div {
+        position: relative;
+        height: 60px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.14);
+        font-size: 24px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+      }
+      .q-f .flash {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.55);
+        opacity: 0;
+      }
+      .q-label {
+        font-size: 19px;
+        opacity: 0.85;
+      }
+      .q-price {
+        font-family: var(--mono);
+        font-size: 84px;
+        letter-spacing: -0.03em;
+        text-align: right;
+        line-height: 1;
+      }
+      .q-cells {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .q-cells div {
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        background: rgba(255, 255, 255, 0.1);
+        height: 58px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 20px;
+      }
+      .q-cells b {
+        font-family: var(--mono);
+        font-weight: 400;
+        font-size: 22px;
+      }
+      .q-go {
+        height: 68px;
+        background: #fff;
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        font-weight: 500;
+      }
+      .steps {
+        position: absolute;
+        right: 180px;
+        top: 900px;
+        width: 640px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+      .steps div {
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        color: #fff;
+        font-size: 19px;
+        padding: 12px 10px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        white-space: nowrap;
+        opacity: 0;
+        background: rgba(64, 138, 226, 0.3);
+      }
+      .steps i {
+        width: 9px;
+        height: 9px;
+        border: 1px solid #fff;
+        flex: none;
+      }
+      .steps div.done i {
+        background: #fff;
+      }
+      .cursor {
+        position: absolute;
+        width: 38px;
+        z-index: 40;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+      }
+
+      /* ---------- S6 panel */
+      #s6 .app {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        transform-origin: 70% 60%;
+      }
+      #s6 .rail {
+        border-right: 1px solid var(--line);
+        padding: 44px 28px;
+      }
+      #s6 .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-bottom: 48px;
+      }
+      #s6 .nav div {
+        display: flex;
+        justify-content: space-between;
+        font-size: 23px;
+        padding: 13px 16px;
+        color: var(--ink-2);
+      }
+      #s6 .nav div.on {
+        background: var(--paper-2);
+        color: var(--ink);
+        box-shadow: inset 3px 0 0 var(--ink);
+      }
+      #s6 .nav b {
+        font-family: var(--mono);
+        font-weight: 400;
+        font-size: 17px;
+        background: var(--ink);
+        color: #fff;
+        padding: 2px 9px;
+      }
+      #s6 .main {
+        padding: 56px 72px;
+      }
+      #s6 h1 {
+        font-size: 76px;
+        font-weight: 400;
+        letter-spacing: -0.04em;
+        margin-bottom: 30px;
+      }
+      #s6 .figs {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        padding: 26px;
+        background: var(--sky-top);
+        overflow: hidden;
+      }
+      #s6 .figs > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 86%;
+      }
+      #s6 .fig {
+        padding: 22px 26px;
+        min-height: 170px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      #s6 .fig span {
+        font-size: 21px;
+      }
+      #s6 .fig span::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #fff;
+        margin-right: 12px;
+        vertical-align: 3px;
+      }
+      #s6 .fig b {
+        font-family: var(--mono);
+        font-weight: 400;
+        font-size: 64px;
+        letter-spacing: -0.03em;
+        text-align: right;
+      }
+      #s6 .list {
+        margin-top: 26px;
+        border: 1px solid var(--line);
+      }
+      #s6 .it {
+        display: grid;
+        grid-template-columns: 50px 1fr auto;
+        align-items: center;
+        gap: 20px;
+        padding: 22px 28px;
+        border-top: 1px solid var(--line);
+        opacity: 0;
+      }
+      #s6 .it:first-child {
+        border-top: 0;
+      }
+      #s6 .it .n {
+        font-family: var(--mono);
+        font-size: 17px;
+        color: var(--ink-3);
+      }
+      #s6 .it small {
+        display: block;
+        font-size: 16px;
+        color: var(--ink-2);
+        margin-bottom: 6px;
+      }
+      #s6 .it strong {
+        font-size: 26px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+      }
+      #s6 .pill {
+        font-family: var(--mono);
+        font-size: 16px;
+        letter-spacing: 0.06em;
+        background: var(--ink);
+        color: #fff;
+        padding: 4px 9px;
+        margin-left: 12px;
+        vertical-align: 3px;
+      }
+      #s6 .act {
+        font-size: 19px;
+        border: 1px solid var(--line-strong);
+        padding: 11px 16px;
+      }
+      #s6 .act.p {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+      #s6 .chat {
+        position: absolute;
+        right: 70px;
+        top: 150px;
+        width: 680px;
+        background: #fff;
+        border: 1px solid var(--line);
+        box-shadow: 0 40px 80px -30px rgba(17, 17, 17, 0.35);
+        padding: 30px;
+        display: grid;
+        gap: 16px;
+        z-index: 5;
+      }
+      #s6 .chat h3 {
+        font-size: 28px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      #s6 .chat h3 span {
+        font-family: var(--mono);
+        font-size: 14px;
+        border: 1px solid var(--line-strong);
+        padding: 3px 8px;
+        font-weight: 400;
+      }
+      #s6 .msg {
+        padding: 18px 20px;
+        background: var(--paper-2);
+        font-size: 21px;
+        line-height: 1.35;
+        max-width: 520px;
+        opacity: 0;
+      }
+      #s6 .msg small {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: 15px;
+        color: var(--ink-2);
+        margin-bottom: 8px;
+      }
+      #s6 .msg small em {
+        font-style: normal;
+        border: 1px solid var(--line-strong);
+        padding: 1px 7px;
+      }
+      #s6 .msg.me {
+        justify-self: end;
+        background: #eef5ff;
+      }
+      #s6 .msg.note {
+        justify-self: end;
+        background: var(--lilac);
+        border: 1px dashed var(--lilac-ink);
+      }
+      #s6 .msg.note small em {
+        background: #e7d3f2;
+        border-color: transparent;
+      }
+
+      /* ---------- S7 editor */
+      #s7 .center {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 250px;
+        text-align: center;
+      }
+      #s7 .odo {
+        height: 230px;
+        overflow: hidden;
+        margin-top: 40px;
+      }
+      #s7 .odo .reel div {
+        height: 230px;
+        font-size: 170px;
+        letter-spacing: -0.05em;
+        line-height: 210px;
+      }
+      #s7 .menu {
+        margin-top: 46px;
+        display: inline-flex;
+        border: 1px solid var(--line-strong);
+        height: 66px;
+        overflow: hidden;
+      }
+      #s7 .menu .reel div {
+        height: 66px;
+        line-height: 66px;
+        padding: 0 30px;
+        font-family: var(--mono);
+        font-size: 24px;
+      }
+
+      /* ---------- S8 close */
+      #s8 .frame {
+        left: 160px;
+        top: 170px;
+        width: 1600px;
+        height: 740px;
+      }
+      #s8 .lockup {
+        position: absolute;
+        left: 110px;
+        top: 120px;
+        display: flex;
+        align-items: center;
+        gap: 34px;
+      }
+      #s8 .lockup .word {
+        font-size: 190px;
+        font-weight: 600;
+        letter-spacing: -0.05em;
+        line-height: 1;
+      }
+      #s8 .meta {
+        position: absolute;
+        left: 116px;
+        top: 360px;
+        color: var(--ink-2);
+      }
+      #s8 .verbs {
+        position: absolute;
+        right: 110px;
+        top: 120px;
+        text-align: right;
+      }
+      #s8 .verbs div {
+        font-size: 92px;
+        line-height: 1.05;
+        letter-spacing: -0.045em;
+        opacity: 0;
+      }
+      #s8 .verbs div.small {
+        font-size: 52px;
+        color: var(--ink-2);
+        margin-top: 10px;
+      }
+      #s8 .repo {
+        position: absolute;
+        left: 110px;
+        right: 110px;
+        bottom: 96px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        padding-top: 40px;
+        opacity: 0;
+      }
+      #s8 .repo b {
+        font-family: var(--mono);
+        font-weight: 400;
+        font-size: 44px;
+        letter-spacing: -0.02em;
+      }
+      #s8 .repo span {
+        font-size: 36px;
+        letter-spacing: -0.02em;
+        color: var(--ink-2);
+      }
+
+      /* =========================================================
+         The dark part (0 – 22 s): the red alter ego, before the hand
+         ========================================================= */
+      .clip {
+        z-index: 3;
+      }
+      #tease {
+        z-index: 5;
+        color: #fff;
+      }
+      .tease-t {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        text-align: center;
+        top: 300px;
+      }
+      #tease-red {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 60% 60% at 50% 50%, #3a0606, #050505 75%);
+        color: #f2f2f0;
+      }
+      #tease-red .scan {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.4) 0 1px, transparent 1px 3px);
+        opacity: 0.6;
+      }
+      #tease-blue {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+      #tease-logo {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        justify-content: center;
+        top: 760px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 76px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+      }
+      #alter {
+        z-index: 1;
+        background: #050505;
+      }
+      #fx {
+        z-index: 4;
+        pointer-events: none;
+      }
+      #hand {
+        z-index: 5;
+        pointer-events: none;
+      }
+      #reveal-flash {
+        z-index: 6;
+        background: #fff;
+        opacity: 0;
+      }
+      .vwrap {
+        position: absolute;
+        z-index: 2;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .vwrap video {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      #vw-stage {
+        left: 960px;
+        top: 201px;
+        width: 800px;
+        height: 618px;
+        opacity: 0;
+      }
+      #vw-full {
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      /* the red icon: his profile picture these days */
+      #alter-icon {
+        position: absolute;
+        left: 680px;
+        top: 260px;
+        width: 560px;
+        height: 560px;
+      }
+      #alter-beat,
+      #alter-beat svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #alter-halo {
+        filter: blur(90px);
+        opacity: 0.55;
+      }
+      #alter-face {
+        filter: blur(16px);
+        opacity: 0.6;
+      }
+      #fx .scan,
+      #s8-fx .scan {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.4) 0 1px, transparent 1px 3px);
+        opacity: 0.6;
+      }
+      #fx .vig,
+      #s8-fx .vig {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 72% 68% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.82) 100%);
+      }
+      #fx .grain {
+        opacity: 0.32;
+      }
+      #fx .pulse {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(255, 24, 24, 0.22), transparent 72%);
+        opacity: 0;
+      }
+      #fx .bar,
+      #s8-fx .bar {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        background: rgba(255, 46, 46, 0.75);
+        mix-blend-mode: screen;
+        opacity: 0;
+      }
+      #truth {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 500px;
+        text-align: center;
+        font-size: 64px;
+        letter-spacing: -0.03em;
+        color: #f2f2f0;
+        opacity: 0;
+      }
+      .mark-wrap {
+        position: relative;
+        width: 190px;
+        height: 190px;
+      }
+      .mark-wrap svg {
+        position: absolute;
+        inset: 0;
+      }
+      #s4-red {
+        opacity: 0;
+        filter: drop-shadow(0 0 40px rgba(255, 0, 0, 0.55));
+      }
+      #palm {
+        position: absolute;
+        left: -540px;
+        top: -660px;
+        width: 3000px;
+        height: 2400px;
+        background: radial-gradient(
+          ellipse closest-side at 50% 50%,
+          #000 0 70%,
+          #150504 78%,
+          rgba(110, 34, 18, 0.6) 87%,
+          rgba(190, 90, 50, 0.2) 94%,
+          transparent 100%
+        );
+        filter: blur(36px);
+      }
+
+      .dark {
+        color: #ededeb;
+      }
+      .dark .head {
+        color: rgba(255, 255, 255, 0.42);
+      }
+      .dark .head .sq {
+        color: #ff2a2a;
+      }
+      .dark .frame::after {
+        --m: linear-gradient(#ff2a2a, #ff2a2a);
+      }
+      .rgb {
+        text-shadow:
+          -3px 0 rgba(255, 30, 30, 0.6),
+          3px 0 rgba(90, 200, 255, 0.16);
+      }
+      #s1 .hookwrap {
+        color: #f2f2f0;
+      }
+      #s1.dark .ghost {
+        -webkit-text-stroke: 2px #ff2a2a;
+      }
+      #s1.dark .ghost-tag {
+        color: #ff3b3b;
+      }
+      #s1.dark .cursor-bar {
+        background: #ff2a2a;
+      }
+      #s1 .slice {
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: #ff3b3b;
+        opacity: 0;
+        white-space: nowrap;
+      }
+      #s2.dark .frame {
+        border-color: rgba(255, 255, 255, 0.16);
+      }
+      #s2.dark .rows {
+        background: rgba(6, 6, 6, 0.88);
+      }
+      #s2.dark .row {
+        border-top-color: rgba(255, 255, 255, 0.1);
+      }
+      #s2.dark .row .n {
+        color: #ff4a4a;
+      }
+      #s2.dark .row .box {
+        border-color: rgba(255, 255, 255, 0.45);
+      }
+      #s2.dark .row .box i {
+        background: #ff2a2a;
+      }
+      #s2.dark .stage {
+        border-left-color: rgba(255, 255, 255, 0.16);
+      }
+      #s2.dark .cal .d {
+        background: rgba(0, 0, 0, 0.4);
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+      #s2.dark .win {
+        background: rgba(12, 12, 12, 0.6);
+        border-color: rgba(255, 255, 255, 0.38);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      #s2.dark #w2 {
+        border-color: #ff2a2a;
+        background: rgba(40, 4, 4, 0.6);
+      }
+      #s2.dark #w2 .ln {
+        background: rgba(255, 60, 60, 0.78);
+      }
+      #s2.dark #w2 .bar i {
+        background: #ff4a4a;
+      }
+      #s2.dark #w2 .label {
+        color: #ff4a4a;
+      }
+      #s3.dark {
+        background: transparent;
+        perspective: 1900px;
+      }
+      #s3.dark .frame {
+        background: #0a0a0a;
+        border-color: #2a2a2a;
+      }
+      #s3.dark .av {
+        background: transparent;
+        border-radius: 50%;
+        overflow: hidden;
+      }
+      #s3.dark .who span,
+      #s3.dark .total {
+        color: #71767b;
+      }
+      #s3.dark .body {
+        color: #e7e9ea;
+      }
+      #s3.dark .body small {
+        color: #9a9ea3;
+      }
+      #s3.dark .views,
+      #s3.dark .poll {
+        border-color: #2a2a2a;
+      }
+      #s3.dark .poll {
+        gap: 18px;
+      }
+      #s3.dark .opt {
+        height: 82px;
+        font-size: 30px;
+        border-color: #3a3a3a;
+        color: #e7e9ea;
+      }
+      #s3.dark .opt em {
+        font-size: 26px;
+        color: #e7e9ea;
+      }
+      #s3.dark .opt .fill {
+        background: #3a3a3a;
+      }
+      #s3.dark .opt.win1 {
+        border-color: #ff2a2a;
+      }
+      #s3.dark .opt.win1 .fill {
+        background: #ff2a2a;
+      }
+      #s3 .opt .ok {
+        display: inline-block;
+        margin-left: 14px;
+        font-weight: 600;
+        opacity: 0;
+      }
+      #s3 .thumbs {
+        white-space: nowrap;
+        filter: grayscale(1);
+        opacity: 0.7;
+      }
+
+      /* the reveal: real footage under the first light lines */
+      #s4 .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.08) 70%);
+      }
+      #s4 .sky,
+      #s4 .grain {
+        opacity: 0;
+      }
+
+      /* 3D for the product shots */
+      #s5,
+      #s6 {
+        perspective: 2200px;
+      }
+
+      /* a Safari window in glass, over the sky */
+      .safari {
+        position: absolute;
+        border-radius: 14px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(26px) saturate(1.3);
+        -webkit-backdrop-filter: blur(26px) saturate(1.3);
+        box-shadow: 0 60px 130px -30px rgba(0, 40, 110, 0.55);
+      }
+      .sf-bar {
+        height: 54px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 18px;
+        background: rgba(255, 255, 255, 0.2);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+      }
+      .sf-lights {
+        display: flex;
+        gap: 8px;
+        margin-right: 10px;
+      }
+      .sf-lights i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #ff5f57;
+      }
+      .sf-lights i:nth-child(2) {
+        background: #febc2e;
+      }
+      .sf-lights i:nth-child(3) {
+        background: #28c840;
+      }
+      .sf-ic {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.95);
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .sf-ic.dim {
+        stroke: rgba(255, 255, 255, 0.45);
+      }
+      .sf-url {
+        flex: 0 0 420px;
+        margin: 0 auto;
+        height: 32px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        color: #fff;
+      }
+      .sf-right {
+        display: flex;
+        gap: 16px;
+      }
+      .sf-page {
+        position: relative;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      /* S5b · the real page of the customer area, on the sky */
+      #s5b {
+        perspective: 2400px;
+      }
+      #s5b-sky {
+        object-position: 0% 100%;
+        transform-origin: 0% 100%;
+      }
+      #s5b-left {
+        position: absolute;
+        left: 160px;
+        top: 270px;
+        width: 560px;
+        color: #fff;
+      }
+      #s5b-left .lbl {
+        color: rgba(255, 255, 255, 0.88);
+        margin-bottom: 36px;
+      }
+      #s5b-left .big2 {
+        font-size: 112px;
+        line-height: 1.0;
+        letter-spacing: -0.045em;
+      }
+      #s5b-left p {
+        margin-top: 40px;
+        max-width: 500px;
+        font-size: 30px;
+        line-height: 1.4;
+        letter-spacing: -0.012em;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      #s5b-left .l {
+        opacity: 0;
+      }
+      #safari2 {
+        left: 790px;
+        top: 160px;
+        width: 1022px;
+        height: 756px;
+        opacity: 0;
+      }
+      #safari2 .sf-page {
+        height: 700px;
+      }
+      #sf2-scroll {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1020px;
+        height: 765px;
+      }
+      #sf2-img {
+        display: block;
+        width: 1020px;
+        height: 765px;
+      }
+      #sf2-svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+      }
+      #sf2-pulse {
+        position: absolute;
+        left: 214px;
+        top: 230px;
+        width: 104px;
+        height: 40px;
+        border: 3px solid var(--sky);
+        box-shadow: 0 0 0 6px rgba(15, 107, 220, 0.16);
+        opacity: 0;
+      }
+
+      /* S7b · the four commands: a glass terminal on the sky */
+      #s7b-tv {
+        position: absolute;
+        inset: 0;
+        color: #fff;
+      }
+      #s7b-sky {
+        object-position: 50% 70%;
+      }
+      #term3 {
+        position: absolute;
+        left: 250px;
+        top: 230px;
+        width: 1420px;
+      }
+      #term3 .t3-bar {
+        position: relative;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        padding: 0 22px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.12);
+      }
+      #term3 .t3-bar span {
+        position: absolute;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-family: var(--mono);
+        font-size: 18px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+      #term3 .t3-body {
+        padding: 38px 56px 44px;
+      }
+      #term3 .t3-l {
+        font-family: var(--mono);
+        font-size: 44px;
+        line-height: 1.62;
+        white-space: nowrap;
+      }
+      #term3 .t3-l em {
+        font-style: normal;
+        color: #cfe3ff;
+        margin-right: 24px;
+      }
+      #term3 .t3-o {
+        font-family: var(--mono);
+        font-size: 26px;
+        line-height: 1.3;
+        margin: -2px 0 14px 50px;
+        color: rgba(255, 255, 255, 0.85);
+        opacity: 0;
+      }
+      #term3 .t3-o i {
+        font-style: normal;
+        margin-right: 14px;
+        color: #fff;
+      }
+      #term3 .t3-o b {
+        font-weight: 500;
+        color: #fff;
+      }
+      #s7b .t3-tag {
+        position: absolute;
+        left: 250px;
+        top: 830px;
+        color: rgba(255, 255, 255, 0.9);
+        opacity: 0;
+      }
+
+      /* the five steps of contracting, inside the price card */
+      #qsteps {
+        position: absolute;
+        inset: 34px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+        opacity: 0;
+      }
+      #qsteps .q-head {
+        margin-bottom: 6px;
+      }
+      #qsteps .qs {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        height: 78px;
+        padding: 0 24px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.12);
+        font-size: 36px;
+        letter-spacing: -0.02em;
+        color: #fff;
+        opacity: 0;
+      }
+      #qsteps .qs b {
+        font-family: var(--mono);
+        font-weight: 400;
+        font-size: 18px;
+        width: 30px;
+        opacity: 0.8;
+      }
+      #qsteps .qs i {
+        margin-left: auto;
+        width: 26px;
+        height: 26px;
+        border: 2px solid #fff;
+      }
+
+      /* the editor: footage on a vertical reel that moves with the words */
+      #vw-reel {
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      #reel-v {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 3240px;
+      }
+      #reel-v video {
+        height: 1080px;
+      }
+
+      /* the close: white and red fight, then the old TV switches off */
+      #s8-black {
+        position: absolute;
+        inset: 0;
+        background: #000;
+        opacity: 0;
+      }
+      #s8-tv {
+        position: absolute;
+        inset: 0;
+        transform-origin: 50% 50%;
+      }
+      #s8-frame {
+        --mk: #111111;
+      }
+      #s8 .frame::after {
+        --m: linear-gradient(var(--mk), var(--mk));
+      }
+      #s8 .mark-wrap {
+        width: 170px;
+        height: 170px;
+      }
+      #s8-red {
+        opacity: 0;
+        filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.5));
+      }
+      #s8-fx {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+      #tv-white {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+      }
+      #crt-line {
+        position: absolute;
+        left: 0;
+        top: 537px;
+        width: 1920px;
+        height: 6px;
+        background: #fff;
+        box-shadow: 0 0 24px 6px rgba(255, 255, 255, 0.8);
+        opacity: 0;
+      }
+      #crt-dot {
+        position: absolute;
+        left: 953px;
+        top: 533px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ff2a2a;
+        box-shadow: 0 0 30px 10px rgba(255, 30, 30, 0.7);
+        opacity: 0;
+      }
+
+      /* the editor, over footage */
+      #s7 {
+        color: #fff;
+      }
+      #s7 .shade {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 80% 75% at 50% 50%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3));
+      }
+      #s7 .menu {
+        border-color: rgba(255, 255, 255, 0.6);
+        background: rgba(0, 0, 0, 0.28);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-motion-blur="on"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="53.12"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- one soundtrack: licensed music, effects and voice, mixed in build_mix.py -->
+      <audio id="mix" src="assets/mix.wav" data-start="0" data-duration="53.12" data-volume="1"></audio>
+
+      <!-- ===== the dark part (0 – 22): black room, his red icon in the middle ===== -->
+      <div id="alter" class="clip" data-start="0" data-duration="16.4" data-motion-blur="off">
+        <div id="alter-icon">
+          <div id="alter-beat">
+            <svg id="alter-halo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#ff0000" /></svg>
+            <svg id="alter-face" viewBox="0 0 100 100">
+              <defs><clipPath id="alter-clip"><circle cx="50" cy="50" r="50" /></clipPath></defs>
+              <g clip-path="url(#alter-clip)">
+                <circle cx="50" cy="50" r="50" fill="#e60000" />
+                <circle cx="50" cy="39" r="17" fill="#7d0000" />
+                <path d="M14 100 C 16 68, 84 68, 86 100 Z" fill="#7d0000" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- footage windows (each video carries its own time) -->
+      <div class="vwrap" id="vw-stage">
+        <video id="v-night" class="clip" src="assets/clips/d-night-typing.mp4" data-start="3.6" data-duration="1.83" data-media-start="0.5" muted playsinline></video>
+        <video id="v-code" class="clip" src="assets/clips/d-code-glow.mp4" data-start="5.425" data-duration="1.65" data-media-start="0.5" muted playsinline></video>
+        <video id="v-matrix" class="clip" src="assets/clips/d-matrix.mp4" data-start="7.075" data-duration="1.53" data-media-start="0.3" muted playsinline></video>
+      </div>
+      <div class="vwrap" id="vw-full">
+        <!-- the reveal: two kids hand in hand, a cyclist, a ship -->
+        <video id="v-grass" class="clip" src="assets/clips/c-kids-grass.mp4" data-start="16.4" data-duration="0.5" data-media-start="0.6" muted playsinline></video>
+        <video id="v-bike" class="clip" src="assets/clips/c-cyclist.mp4" data-start="16.9" data-duration="0.5" data-media-start="0.8" muted playsinline></video>
+        <video id="v-ship" class="clip" src="assets/clips/c-ship-azul.mp4" data-start="17.4" data-duration="1.55" data-media-start="0.6" muted playsinline></video>
+      </div>
+      <div class="vwrap" id="vw-reel">
+        <div id="reel-v">
+          <!-- the same gesture in three businesses: a hand on the helm, a hand on the wheel, a foot on the pedal -->
+          <video id="v-ship2" class="clip" src="assets/clips/w-boat-wheel.mp4" style="top: 0" data-start="39.22" data-duration="1.75" data-media-start="0.6" muted playsinline></video>
+          <video id="v-car" class="clip" src="assets/clips/w-car-wheel.mp4" style="top: 1080px" data-start="40.32" data-duration="1.6" data-media-start="0.4" muted playsinline></video>
+          <video id="v-bike2" class="clip" src="assets/clips/w-bike-pedal.mp4" style="top: 2160px" data-start="41.32" data-duration="2.5" data-media-start="0.3" muted playsinline></video>
+        </div>
+      </div>
+
+      <!-- S1 · hook -->
+      <section id="s1" class="clip dark" data-start="0" data-duration="2.6" data-motion-blur="off">
+        <div class="head label" id="s1-head">
+          <span><i class="sq"></i>13 · 11 · 2026</span><span>@adrian_dev</span>
+        </div>
+        <div class="hookwrap big rgb">
+          <div>me han robado</div>
+          <div>un proyecto.<span class="cursor-bar" id="s1-caret"></span></div>
+          <div class="slice" id="s1-sl1" style="clip-path: inset(14% 0 70% 0)"><div>me han robado</div><div>un proyecto.</div></div>
+          <div class="slice" id="s1-sl2" style="clip-path: inset(58% 0 26% 0)"><div>me han robado</div><div>un proyecto.</div></div>
+        </div>
+        <div class="ghost big" id="s1-ghost"><div>me han robado</div><div>un proyecto.</div></div>
+        <div class="ghost-tag label" id="s1-tag"><i class="sq"></i>copia · hecha con IA</div>
+      </section>
+
+      <!-- the promise, in Quilla's blue, before second 4 -->
+      <div id="tease" class="clip on-sky" data-start="1.85" data-duration="1.75" data-motion-blur="off">
+        <div id="tease-red">
+          <div class="big rgb tease-t"><div>y hoy os lo</div><div>regalo entero.</div></div>
+          <div class="scan"></div>
+        </div>
+        <div id="tease-blue">
+          <img class="sky" src="assets/img/open-sky-4k.png" alt="" />
+          <div class="grain"></div>
+          <div class="big tease-t"><div>y hoy os lo</div><div>regalo entero.</div></div>
+          <div id="tease-logo">
+            <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="10" r="7" stroke="#fff" /><path d="M4 20c5 3 11 3 16-2" stroke="#cfe3ff" /></svg>
+            <span>Quilla</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- S2 · the story -->
+      <section id="s2" class="clip dark" data-start="3.6" data-duration="5">
+        <div class="head label">
+          <span><i class="sq"></i>01 · la historia</span><span>@adrian_dev</span>
+        </div>
+        <div class="frame" id="s2-frame">
+          <div class="rows">
+            <div class="row" id="r1">
+              <span class="n">01</span><span class="t">Me encargan un proyecto</span><span class="box"><i></i></span>
+            </div>
+            <div class="row" id="r2">
+              <span class="n">02</span><span class="t">Toca pagar</span><span class="box"><i></i></span>
+            </div>
+            <div class="row" id="r3">
+              <span class="n">03</span><span class="t">Lo rehicieron con IA</span><span class="box"><i></i></span>
+            </div>
+          </div>
+          <div class="stage">
+            <div class="cal" id="cal">
+              <div class="days">
+                <div class="d">L<b></b></div><div class="d">M<b></b></div><div class="d">X<b></b></div><div class="d">J<b></b></div><div class="d">V<b></b></div><div class="d">S<b></b></div><div class="d">D<b></b></div>
+              </div>
+              <div class="ok" id="cal-ok">■ WEB LISTA A TIEMPO</div>
+            </div>
+            <div class="win" id="w1" style="left: 180px; top: 160px">
+              <div class="bar"><i></i><i></i><i></i></div>
+              <div class="ln" style="width: 60%"></div>
+              <div class="ln" style="width: 92%"></div>
+              <div class="ln" style="width: 78%"></div>
+              <div class="ln" style="width: 86%"></div>
+              <div class="ln" style="width: 52%"></div>
+            </div>
+            <div class="win" id="w2" style="left: 180px; top: 160px; opacity: 0">
+              <div class="bar"><i></i><i></i><i></i></div>
+              <div class="ln" style="width: 60%"></div>
+              <div class="ln" style="width: 92%"></div>
+              <div class="ln" style="width: 78%"></div>
+              <div class="ln" style="width: 86%"></div>
+              <div class="ln" style="width: 52%"></div>
+              <div class="label" style="position: absolute; right: 18px; bottom: 16px; font-size: 15px">copia</div>
+            </div>
+          </div>
+        </div>
+        <div class="sub" id="sub2a">Unos clientes me encargaron un proyecto</div>
+        <div class="sub" id="sub3">y, cuando tocaba pagar, lo rehicieron con IA.</div>
+      </section>
+
+      <!-- S3 · tweet and poll, dark mode, in 3D -->
+      <section id="s3" class="clip dark" data-start="8.6" data-duration="7.8">
+        <div class="head label">
+          <span><i class="sq"></i>02 · el voto</span><span>@adrian_dev</span>
+        </div>
+        <div class="frame" id="s3-frame">
+          <div class="tweet">
+            <div class="who">
+              <div class="av">
+                <svg width="64" height="64" viewBox="0 0 100 100">
+                  <defs><clipPath id="av-clip"><circle cx="50" cy="50" r="50" /></clipPath></defs>
+                  <g clip-path="url(#av-clip)">
+                    <circle cx="50" cy="50" r="50" fill="#e60000" />
+                    <circle cx="50" cy="39" r="17" fill="#7d0000" />
+                    <path d="M14 100 C 16 68, 84 68, 86 100 Z" fill="#7d0000" />
+                  </g>
+                </svg>
+              </div>
+              <div><b>Adrián</b><span>@adrian_dev · 13 nov</span></div>
+            </div>
+            <div class="body">
+              me han robado un proyecto de la forma más cutre que he visto en mi vida
+              <small>os toca hacer de público romano, qué hago con ellos? <span class="thumbs">👍 o... 👎</span></small>
+            </div>
+            <div class="views"><b id="views">0</b><span class="label" style="color: #71767b">visualizaciones</span></div>
+          </div>
+          <div class="poll">
+            <div class="opt win1" id="o1"><div class="fill"></div><span id="o1t">subirlo gratis para todos<b class="ok" id="o1ok">✓</b></span><em id="o1p">0 %</em></div>
+            <div class="opt" id="o2"><div class="fill"></div><span>2 años de juzgados</span><em id="o2p">0 %</em></div>
+            <div class="opt" id="o3"><div class="fill"></div><span>solo vengo a mirar</span><em id="o3p">0 %</em></div>
+            <div class="opt" id="o4"><div class="fill"></div><span>dejar que el karma actúe</span><em id="o4p">0 %</em></div>
+            <div class="total label" id="votes">+2.300 votos · a las 24 h</div>
+          </div>
+        </div>
+        <div class="sub" id="sub4">Lo conté en X, y os pregunté qué hacía.</div>
+        <div class="sub" id="sub5">Votasteis más de 2.300, y ganó subirlo gratis para todos.</div>
+      </section>
+
+      <!-- scanlines, grain and glitch bars over the dark part -->
+      <div id="fx" class="clip" data-start="0" data-duration="16.4" data-motion-blur="off">
+        <div class="pulse" id="fx-pulse" data-layout-ignore></div>
+        <div class="grain" data-layout-ignore></div>
+        <div class="scan" data-layout-ignore></div>
+        <div class="vig" data-layout-ignore></div>
+        <div class="bar" data-layout-ignore style="top: 170px; height: 10px"></div>
+        <div class="bar" data-layout-ignore style="top: 395px; height: 22px"></div>
+        <div class="bar" data-layout-ignore style="top: 560px; height: 6px"></div>
+        <div class="bar" data-layout-ignore style="top: 702px; height: 16px"></div>
+        <div class="bar" data-layout-ignore style="top: 880px; height: 8px"></div>
+      </div>
+
+      <!-- the hand over the lens -->
+      <div id="hand" class="clip" data-start="14.75" data-duration="2.15"><div id="palm" data-layout-ignore></div><div id="truth">las apariencias engañan.</div></div>
+      <!-- the light comes in -->
+      <div id="reveal-flash" class="clip" data-start="16.4" data-duration="0.6" data-layout-ignore></div>
+
+      <!-- S4 · the turn -->
+      <section id="s4" class="clip on-sky" data-start="16.4" data-duration="6.47">
+        <div class="shade" id="s4-shade"></div>
+        <img class="sky" id="s4-sky" src="assets/img/open-sky-4k.png" alt="" />
+        <div class="grain" id="s4-grain"></div>
+        <div class="head label">
+          <span><i class="sq"></i>03 · quilla</span><span>@adrian_dev</span>
+        </div>
+        <div class="copy big" id="s4-copy">
+          <div id="s4-l1">así que lo he rehecho</div>
+          <div id="s4-l2">desde cero.</div>
+        </div>
+        <div class="logo" id="s4-logo">
+          <div class="mark-wrap">
+            <svg id="s4-red" width="190" height="190" viewBox="0 0 100 100">
+              <defs><clipPath id="red-clip"><circle cx="50" cy="50" r="50" /></clipPath></defs>
+              <g clip-path="url(#red-clip)">
+                <circle cx="50" cy="50" r="50" fill="#e60000" />
+                <circle cx="50" cy="39" r="17" fill="#7d0000" />
+                <path d="M14 100 C 16 68, 84 68, 86 100 Z" fill="#7d0000" />
+              </g>
+            </svg>
+            <svg class="mark-svg" width="190" height="190" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+              <circle id="s4-circle" cx="12" cy="10" r="7" stroke="#fff" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+              <path id="s4-keel" d="M4 20c5 3 11 3 16-2" stroke="#cfe3ff" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+            </svg>
+          </div>
+          <div class="word" id="s4-word">Quilla</div>
+        </div>
+        <div class="tagline label" id="s4-tag"><i class="sq"></i>un crm de código abierto</div>
+      </section>
+
+      <!-- S5 · the calculator -->
+      <section id="s5" class="clip on-sky" data-start="22.87" data-duration="7">
+        <img class="sky" id="s5-sky" src="assets/img/open-sky-4k.png" alt="" />
+        <div class="grain"></div>
+        <div class="head label">
+          <span><i class="sq"></i>04 · tu cliente</span><span>@adrian_dev</span>
+        </div>
+        <div class="left">
+          <div class="l" id="l1">pones tu viaje,</div>
+          <div class="l" id="l2">ves el precio</div>
+          <div class="l" id="l3">y contratas.</div>
+        </div>
+        <div class="q-card glass" id="qcard">
+          <div class="q-head"><span>Calcula tu precio</span><span><i></i>Tarifa publicada</span></div>
+          <div class="q-grid">
+            <div class="q-f"><span>País de origen</span><div>España</div></div>
+            <div class="q-f"><span>País de destino</span><div><b id="dest1" style="font-weight: 400; position: absolute; left: 16px">España</b><b id="dest2" style="font-weight: 400; position: absolute; left: 16px; opacity: 0">Estados Unidos</b><i class="flash" id="flash"></i></div></div>
+            <div class="q-f"><span>Inicio del viaje</span><div class="mono" style="font-size: 22px">02/12/2026</div></div>
+            <div class="q-f"><span>Fin del viaje</span><div class="mono" style="font-size: 22px">06/12/2026</div></div>
+          </div>
+          <div class="q-label">Precio del viaje</div>
+          <div class="q-price" id="price">39,50 €</div>
+          <div class="q-cells"><div>Días <b>5</b></div><div>Por día <b id="perday">7,90 €</b></div></div>
+          <div class="q-go" id="go">Contratar ahora →</div>
+          <div id="qsteps">
+            <div class="q-head"><span>Contratar</span><span><i></i>5 pasos</span></div>
+            <div class="qs"><b>01</b>Viaje<i></i></div>
+            <div class="qs"><b>02</b>Profesional<i></i></div>
+            <div class="qs"><b>03</b>Resumen<i></i></div>
+            <div class="qs"><b>04</b>Presupuesto<i></i></div>
+            <div class="qs"><b>05</b>Pago<i></i></div>
+          </div>
+        </div>
+        <div class="steps" id="steps" style="display: none">
+          <div><i></i>Viaje</div><div><i></i>Profesional</div><div><i></i>Resumen</div><div><i></i>Presupuesto</div><div><i></i>Pago</div>
+        </div>
+        <svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M3 2l17 9.5-7.4 1.6L9 21z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>
+      </section>
+
+      <!-- S5b · the real page, in a glass Safari on the sky -->
+      <section id="s5b" class="clip on-sky" data-start="28.82" data-duration="3.25">
+        <img class="sky" id="s5b-sky" src="assets/img/open-sky-4k.png" alt="" />
+        <div class="grain"></div>
+        <div class="head label">
+          <span><i class="sq"></i>04 · tu cliente</span><span>@adrian_dev</span>
+        </div>
+        <div class="left" id="s5b-left">
+          <div class="l lbl label"><i class="sq"></i>área de cliente · ejemplo marítimo</div>
+          <div class="l big2">contrata</div>
+          <div class="l big2">él solo.</div>
+          <p class="l">Viaje, profesional, resumen, presupuesto y pago simulado.</p>
+        </div>
+        <div class="safari" id="safari2">
+          <div class="sf-bar">
+            <div class="sf-lights"><i></i><i></i><i></i></div>
+            <svg class="sf-ic" viewBox="0 0 24 24" width="22" height="22"><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><path d="M9.5 5v14" /></svg>
+            <svg class="sf-ic" viewBox="0 0 24 24" width="22" height="22"><path d="M14.5 6l-6 6 6 6" /></svg>
+            <svg class="sf-ic dim" viewBox="0 0 24 24" width="22" height="22"><path d="M9.5 6l6 6-6 6" /></svg>
+            <div class="sf-url">localhost:3210</div>
+            <svg class="sf-ic" viewBox="0 0 24 24" width="20" height="20"><path d="M19 12a7 7 0 1 1-2.05-4.95" /><path d="M19 4.5V8h-3.5" /></svg>
+            <div class="sf-right">
+              <svg class="sf-ic" viewBox="0 0 24 24" width="22" height="22"><path d="M12 3.5v11" /><path d="M8.5 7L12 3.5 15.5 7" /><path d="M7 10.5H5.5v10h13v-10H17" /></svg>
+              <svg class="sf-ic" viewBox="0 0 24 24" width="22" height="22"><path d="M12 5v14M5 12h14" /></svg>
+              <svg class="sf-ic" viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="7.5" width="12" height="12" rx="2" /><path d="M8 4.5h10a2 2 0 0 1 2 2v10" /></svg>
+            </div>
+          </div>
+          <div class="sf-page">
+            <div id="sf2-scroll">
+              <img id="sf2-img" src="assets/img/app-cliente-resumen-2x.png" alt="" />
+              <svg id="sf2-svg" viewBox="0 0 1020 765" width="1020" height="765">
+                <rect id="sf2-ring" x="20" y="226" width="556" height="48" fill="none" stroke="#0f6bdc" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+              </svg>
+              <div id="sf2-pulse"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S6 · the panel -->
+      <section id="s6" class="clip" data-start="32.07" data-duration="7.5">
+        <div class="app" id="app">
+          <div class="rail">
+            <div class="brand">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="10" r="7" stroke="#111" /><path d="M4 20c5 3 11 3 16-2" stroke="#0f6bdc" /></svg>
+              Quilla
+            </div>
+            <div class="nav">
+              <div class="on">Pendientes <b>3</b></div>
+              <div>Presupuestos</div>
+              <div>Pólizas</div>
+              <div>Siniestros</div>
+              <div>Mensajes <b>2</b></div>
+              <div>Clientes</div>
+            </div>
+          </div>
+          <div class="main">
+            <h1>Pendientes</h1>
+            <div class="figs">
+              <img src="assets/img/open-sky-4k.png" alt="" />
+              <div class="fig glass"><span>Pólizas en vigor</span><b id="f1">0</b></div>
+              <div class="fig glass"><span>Cobrado</span><b id="f2">0,00 €</b></div>
+              <div class="fig glass"><span>Siniestros en curso</span><b id="f3">0</b></div>
+            </div>
+            <div class="list">
+              <div class="it" id="i1"><span class="n">01</span><div><small>Siniestro</small><strong>Caída en la escala de acceso<span class="pill">1 SIN LEER</span></strong></div><span class="act p">Leer conversación →</span></div>
+              <div class="it" id="i2"><span class="n">02</span><div><small>Activación</small><strong>Seguro marítimo para viajes profesionales</strong></div><span class="act">Revisar activación →</span></div>
+              <div class="it" id="i3"><span class="n">03</span><div><small>Consulta</small><strong>Ampliar dos días la póliza<span class="pill">1 SIN LEER</span></strong></div><span class="act">Leer conversación →</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="chat" id="chat" data-layout-allow-occlusion data-layout-allow-overlap>
+          <h3>Conversación con Elio Paredes <span>Cliente y equipo</span></h3>
+          <div class="msg" id="m1"><small>Elio Paredes <em>Cliente</em></small>Al bajar a la bodega resbalé en la escala de acceso. Tengo el parte médico.</div>
+          <div class="msg me" id="m2"><small>Alex Moreno <em>Equipo</em> · Leído</small>Gracias, Elio. Con el parte médico podemos empezar la revisión.</div>
+          <div class="msg note" id="m3"><small>Alex Moreno <em>Nota interna · solo el equipo</em></small>Confirmar la fecha de la atención antes de valorar el importe.</div>
+        </div>
+        <div class="sub" id="sub8a">Lo llevas todo desde un panel:</div>
+        <div class="sub" id="sub8b">lo cobrado, lo pendiente, y el chat con cada cliente.</div>
+      </section>
+
+      <!-- S7 · the editor -->
+      <section id="s7" class="clip" data-start="39.22" data-duration="4.6">
+        <div class="shade"></div>
+        <div class="head label">
+          <span><i class="sq"></i>05 · tu negocio</span><span>@adrian_dev</span>
+        </div>
+        <div class="center">
+          <div class="label" style="color: rgba(255, 255, 255, 0.8)"><i class="sq" style="color: #fff"></i>adáptalo desde el editor</div>
+          <div class="odo"><div class="reel" id="reel1"><div>Seguro marítimo</div><div>Seguro de coche</div><div>Taller de bicis</div></div></div>
+          <div class="menu"><div class="reel" id="reel2"><div>Presupuestos · Pólizas · Siniestros</div><div>Presupuestos · Pólizas · Siniestros</div><div>Presupuestos · Planes de mantenimiento · Reparaciones</div></div></div>
+        </div>
+        <div class="sub" id="sub9">Lo adaptas a tu negocio desde un editor.</div>
+      </section>
+
+      <!-- S7b · open source: the four commands, a glass terminal on the sky -->
+      <section id="s7b" class="clip on-sky" data-start="42.37" data-duration="2.9">
+        <div id="s7b-tv">
+          <img class="sky" id="s7b-sky" src="assets/img/open-sky-4k.png" alt="" />
+          <div class="grain"></div>
+          <div class="head label">
+            <span><i class="sq"></i>06 · código abierto</span><span>@adrian_dev</span>
+          </div>
+          <div class="glass" id="term3">
+            <div class="t3-bar"><div class="sf-lights"><i></i><i></i><i></i></div><span>quilla — zsh</span></div>
+            <div class="t3-body">
+              <div class="t3-l"><em>$</em><span id="t3c1" data-type="git clone github.com/AdrianAlonsoDev/quilla"></span></div>
+              <div class="t3-l"><em>$</em><span id="t3c2" data-type="pnpm install --frozen-lockfile"></span></div>
+              <div class="t3-l"><em>$</em><span id="t3c3" data-type="pnpm db:setup"></span></div>
+              <div class="t3-o" id="t3o3"><i>✓</i>negocio de ejemplo creado</div>
+              <div class="t3-l"><em>$</em><span id="t3c4" data-type="pnpm dev"></span></div>
+              <div class="t3-o" id="t3o4"><i>▲</i>listo en <b>http://localhost:3210</b></div>
+            </div>
+          </div>
+          <div class="t3-tag label" id="t3tag"><i class="sq"></i>cuatro comandos · next.js · sqlite · licencia mit</div>
+        </div>
+      </section>
+
+      <!-- S8 · close -->
+      <section id="s8" class="clip" data-start="44.77" data-duration="8.35">
+        <div id="s8-black"></div>
+        <div id="s8-tv">
+          <div class="head label">
+            <span><i class="sq"></i>06 · código abierto</span><span>@adrian_dev</span>
+          </div>
+          <div class="frame" id="s8-frame">
+            <div class="lockup" id="s8-lock">
+              <div class="mark-wrap">
+                <svg id="s8-red" width="170" height="170" viewBox="0 0 100 100">
+                  <defs><clipPath id="red-clip-2"><circle cx="50" cy="50" r="50" /></clipPath></defs>
+                  <g clip-path="url(#red-clip-2)">
+                    <circle cx="50" cy="50" r="50" fill="#e60000" />
+                    <circle cx="50" cy="39" r="17" fill="#7d0000" />
+                    <path d="M14 100 C 16 68, 84 68, 86 100 Z" fill="#7d0000" />
+                  </g>
+                </svg>
+                <svg id="s8-mark" width="170" height="170" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+                  <circle cx="12" cy="10" r="7" stroke="#111" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" id="s8-circle" />
+                  <path d="M4 20c5 3 11 3 16-2" stroke="#0f6bdc" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" id="s8-keel" />
+                </svg>
+              </div>
+              <div class="word">Quilla</div>
+            </div>
+            <div class="meta label" id="s8-meta"><i class="sq"></i>código abierto · licencia mit</div>
+            <div class="verbs">
+              <div id="v1">copiadlo,</div>
+              <div id="v2">mejoradlo,</div>
+              <div id="v3" class="small">y enseñadme lo que hagáis.</div>
+            </div>
+            <div class="repo" id="s8-repo"><b>github.com/AdrianAlonsoDev/quilla</b><span>gratis, como votasteis.</span></div>
+          </div>
+          <div id="s8-fx" data-motion-blur="off">
+            <div class="scan" data-layout-ignore></div>
+            <div class="vig" data-layout-ignore></div>
+            <div class="bar" data-layout-ignore style="top: 210px; height: 12px"></div>
+            <div class="bar" data-layout-ignore style="top: 470px; height: 24px"></div>
+            <div class="bar" data-layout-ignore style="top: 640px; height: 8px"></div>
+            <div class="bar" data-layout-ignore style="top: 905px; height: 16px"></div>
+          </div>
+          <div id="tv-white" data-layout-ignore></div>
+        </div>
+        <div id="crt-line" data-layout-ignore></div>
+        <div id="crt-dot" data-layout-ignore></div>
+      </section>
+    </div>
+
+    <script>
+      // Split typed lines into characters (deterministic, done once).
+      document.querySelectorAll("[data-type]").forEach((el) => {
+        el.innerHTML = [...el.dataset.type]
+          .map((c) => `<span class="ch">${c === " " ? "&nbsp;" : c}</span>`)
+          .join("");
+      });
+      const es = (v, dec) =>
+        v.toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: "always" });
+      const count = (el, from, to, dec, suffix, start, dur) => {
+        const o = { v: from };
+        tl.to(o, { v: to, duration: dur, ease: "power2.out", onUpdate: () => (el.textContent = es(o.v, dec) + suffix) }, start);
+      };
+      const sub = (id, a, b) => {
+        tl.fromTo(id, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, a);
+        tl.to(id, { opacity: 0, duration: 0.15 }, b);
+      };
+
+      const tl = gsap.timeline({ paused: true });
+      // initial states
+      tl.set(".sub", { opacity: 0 }, 0);
+      tl.set("#s3 .opt .fill", { scaleX: 0 }, 0);
+
+      // deterministic noise for the glitches
+      let seed = 11;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const bars = [...document.querySelectorAll("#fx .bar")];
+      // a few frames of torn signal: bars flash, slices jump, elements shake
+      const glitch = (t, frames = 5, slices = [], shake = [], barSet = bars) => {
+        for (let k = 0; k < frames; k++) {
+          const at = t + k / 30;
+          barSet.forEach((b) => tl.set(b, { opacity: rnd() > 0.45 ? 0.85 : 0, x: (rnd() - 0.5) * 260, scaleY: 0.4 + rnd() * 2.6 }, at));
+          slices.forEach((s) => tl.set(s, { opacity: rnd() > 0.35 ? 1 : 0, x: (rnd() - 0.5) * 70 }, at));
+          shake.forEach((s) => tl.set(s, { x: (rnd() - 0.5) * 44 }, at));
+        }
+        const end = t + frames / 30;
+        tl.set(barSet, { opacity: 0, x: 0, scaleY: 1 }, end);
+        slices.forEach((s) => tl.set(s, { opacity: 0, x: 0 }, end));
+        shake.forEach((s) => tl.set(s, { x: 0 }, end));
+      };
+      // the red icon beats with the heartbeat in the soundtrack
+      const beat = (t, s = 1.06, glow = 0.8) => {
+        tl.fromTo("#alter-beat", { scale: s }, { scale: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, t);
+        tl.fromTo("#fx-pulse", { opacity: glow }, { opacity: 0, duration: 0.6, ease: "power2.out", immediateRender: false }, t);
+      };
+
+      // ---------------- S1 · hook (0 – 2.6), in the dark, on the beat
+      // the red icon pulses on every beat of the music (129 bpm) until the hand
+      tl.fromTo("#alter-icon", { opacity: 0.55, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, 0);
+      const KICKS = [0.160,0.625,1.089,1.553,2.018,2.482,2.947,3.411,3.875,4.340,4.804,5.269,5.733,6.197,6.662,7.126,7.591,8.055,8.519,8.984,9.448,9.913,10.377,10.841,11.306,11.770,12.235,12.699,13.163,13.628,14.092,14.557];
+      KICKS.filter((k) => k < 13.7 && (k < 1.8 || k > 3.6)).forEach((k, i) => beat(k, i % 4 === 0 ? 1.06 : 1.03, i % 4 === 0 ? 0.75 : 0.4));
+      tl.to("#s1-caret", { opacity: 0, duration: 0.01, repeat: 3, yoyo: true, repeatDelay: 0.2 }, 0.15);
+      tl.fromTo("#s1 .hookwrap", { scale: 1 }, { scale: 1.015, duration: 1.2, ease: "power1.inOut", transformOrigin: "50% 50%" }, 0.2);
+      // the copy tears out of the title right after the voice says it
+      glitch(1.45, 6, ["#s1-sl1", "#s1-sl2"], ["#alter-icon"]);
+      tl.set("#s1-ghost", { opacity: 0.9, x: 18, y: 10 }, 1.46);
+      tl.set("#s1-ghost", { x: -14, y: -6 }, 1.51);
+      tl.set("#s1-ghost", { x: 26, y: 4 }, 1.56);
+      tl.set("#s1-ghost", { x: 6, y: 14 }, 1.61);
+      tl.to("#s1-ghost", { x: 0, y: 330, duration: 0.5, ease: "expo.out" }, 1.66);
+      tl.to("#s1 .hookwrap", { y: -90, duration: 0.5, ease: "expo.out" }, 1.66);
+      tl.fromTo("#s1-tag", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out" }, 1.8);
+      glitch(2.26, 3, ["#s1-sl1", "#s1-sl2"]);
+      tl.to("#s1 .hookwrap, #s1-ghost, #s1-tag, #s1-head", { opacity: 0, duration: 0.04 }, 2.36);
+
+      // the promise: "y hoy os lo regalo entero". Red and blue fight in glitches, red keeps the screen for now
+      glitch(1.78, 3);
+      tl.fromTo("#tease-red .tease-t div", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out", stagger: 0.1 }, 1.88);
+      tl.fromTo("#tease .sky", { scale: 1.08 }, { scale: 1.02, duration: 1.75, ease: "none" }, 1.85);
+      [[2.12, 2.2], [2.26, 2.95], [3.02, 3.3], [3.36, 3.44]].forEach(([on, off]) => {
+        tl.set("#tease-blue", { opacity: 1, x: 14 }, on);
+        tl.set("#tease-blue", { x: -10 }, on + 0.034);
+        tl.set("#tease-blue", { x: 0 }, on + 0.067);
+        tl.set("#tease-blue", { opacity: 0 }, off);
+        tl.set("#tease-red .tease-t", { x: -18 }, off);
+        tl.set("#tease-red .tease-t", { x: 12 }, off + 0.034);
+        tl.set("#tease-red .tease-t", { x: 0 }, off + 0.067);
+      });
+
+      // ---------------- S2 · story (2.4 – 12.4), footage of the night behind it
+      tl.from("#s2 .head", { opacity: 0, duration: 0.3 }, 3.6);
+      tl.fromTo("#s2-frame", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 3.6);
+      tl.fromTo("#vw-stage", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 3.6);
+      tl.to("#alter-icon", { opacity: 0.6, duration: 0.6 }, 3.6);
+      tl.set("#w1, #w2", { opacity: 0 }, 3.6);
+      // row 01: a week, day by day
+      tl.to("#r1", { opacity: 1, duration: 0.3 }, 3.85);
+      tl.to("#r1 .box i", { scale: 1, duration: 0.25, ease: "back.out(2)" }, 3.9);
+      tl.from("#cal", { opacity: 0, y: 30, duration: 0.5, ease: "expo.out" }, 3.9);
+      tl.to("#cal .d b", { scaleY: 1, duration: 0.14, ease: "power2.out", stagger: 0.09 }, 4.05);
+      tl.to("#cal-ok", { opacity: 1, duration: 0.3 }, 4.9);
+      // row 02: the system
+      glitch(5.41, 3);
+      tl.to("#r1", { opacity: 0.35, duration: 0.3 }, 5.4);
+      tl.to("#r2", { opacity: 1, duration: 0.3 }, 5.45);
+      tl.to("#r2 .box i", { scale: 1, duration: 0.25, ease: "back.out(2)" }, 5.5);
+      tl.to("#cal", { opacity: 0, y: -30, duration: 0.4, ease: "power2.in" }, 5.4);
+      tl.fromTo("#w1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 5.55);
+      tl.from("#w1 .ln", { scaleX: 0, duration: 0.5, ease: "power3.out", stagger: 0.12 }, 5.7);
+      // row 03: the copy
+      glitch(7.06, 4);
+      tl.to("#r2", { opacity: 0.35, duration: 0.3 }, 7.05);
+      tl.to("#r3", { opacity: 1, duration: 0.3 }, 7.1);
+      tl.to("#r3 .box i", { scale: 1, duration: 0.25, ease: "back.out(2)" }, 7.15);
+      // the copy splits off on "lo rehicieron" (12.2 s)
+      tl.set("#w2", { opacity: 0.95, x: 8, y: 6 }, 7.675);
+      glitch(7.685, 5);
+      tl.to("#w1", { x: -120, y: -40, duration: 0.7, ease: "expo.out" }, 7.725);
+      tl.to("#w2", { x: 140, y: 60, duration: 0.7, ease: "expo.out" }, 7.725);
+      tl.set("#w2", { x: 152, y: 52 }, 8);
+      tl.set("#w2", { x: 132, y: 66 }, 8.025);
+      tl.set("#w2", { x: 140, y: 60 }, 8.05);
+      tl.to("#s2-frame, #s2 .head, #vw-stage", { opacity: 0, duration: 0.4, ease: "power2.in" }, 8.4);
+      sub("#sub2a", 3.75, 5.6);
+      sub("#sub3", 5.65, 8.35);
+
+      // ---------------- S3 · tweet and poll (12.4 – 20.4), dark mode in 3D
+      tl.from("#s3 .head", { opacity: 0, duration: 0.3 }, 8.6);
+      tl.fromTo(
+        "#s3-frame",
+        { opacity: 0, y: 140, rotationX: 26, rotationY: -14, z: -320 },
+        { opacity: 1, y: 0, rotationX: 7, rotationY: -7, z: 0, duration: 1.2, ease: "expo.out" },
+        8.6
+      );
+      tl.to("#s3-frame", { rotationX: 0, rotationY: 4, duration: 5.6, ease: "sine.inOut" }, 9.615);
+      count(document.getElementById("views"), 0, 67530, 0, "", 8.938, 1.8);
+      tl.from("#s3 .poll .opt", { opacity: 0, x: 30, duration: 0.4, ease: "expo.out", stagger: 0.09 }, 10.8);
+      // the bars and their numbers grow together; the winner in red
+      tl.to("#o2 .fill", { scaleX: 0.121, duration: 0.8, ease: "power3.out" }, 11.5);
+      count(document.getElementById("o2p"), 0, 12.1, 1, " %", 11.5, 0.8);
+      tl.to("#o3 .fill", { scaleX: 0.104, duration: 0.8, ease: "power3.out" }, 11.6);
+      count(document.getElementById("o3p"), 0, 10.4, 1, " %", 11.6, 0.8);
+      tl.to("#o4 .fill", { scaleX: 0.08, duration: 0.8, ease: "power3.out" }, 11.7);
+      count(document.getElementById("o4p"), 0, 8, 0, " %", 11.7, 0.8);
+      tl.to("#o1 .fill", { scaleX: 0.695, duration: 1.6, ease: "power2.inOut" }, 11.8);
+      count(document.getElementById("o1p"), 0, 69.5, 1, " %", 11.8, 1.6);
+      tl.from("#votes", { opacity: 0, duration: 0.4 }, 12);
+      // the win, on "ganó": the red bar glows and gets its tick
+      tl.fromTo("#o1", { boxShadow: "0 0 0 0 rgba(255,42,42,0)" }, { boxShadow: "0 0 46px 6px rgba(255,42,42,0.55)", duration: 0.3, ease: "power2.out" }, 13.45);
+      tl.set("#o1t, #o1p", { fontWeight: 600 }, 13.45);
+      tl.fromTo("#o1ok", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(3)" }, 13.45);
+      tl.fromTo("#o1", { scale: 1 }, { scale: 1.04, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out" }, 13.45);
+      // the camera dives into the winning red bar, and the red takes the screen
+      tl.to("#s3-frame", { scale: 1.06, duration: 0.45, ease: "power1.in" }, 13.75);
+      tl.to("#s3-frame", { scale: 7, rotationX: 0, rotationY: 0, transformOrigin: "71% 15%", duration: 0.5, ease: "power3.in" }, 14.2);
+      tl.to("#o1ok, #o1t, #o1p", { opacity: 0, duration: 0.25 }, 14.4);
+      tl.to("#s3 .head", { opacity: 0, duration: 0.2 }, 14.2);
+      tl.to("#s3-frame", { opacity: 0, duration: 0.18 }, 14.68);
+      sub("#sub4", 8.854, 11.15);
+      sub("#sub5", 11.2, 14.3);
+
+      // ---------------- rage: the red icon comes forward
+      beat(13.95, 1.05, 0.6);
+      beat(14.5, 1.07, 0.9);
+      beat(14.95, 1.1, 1);
+      tl.to("#alter-icon", { opacity: 1, scale: 1.5, duration: 0.9, ease: "power2.in" }, 14.15);
+      tl.to("#alter-face", { filter: "blur(5px)", opacity: 0.95, duration: 0.8, ease: "power2.in" }, 14.15);
+      tl.to("#alter-halo", { opacity: 0.95, duration: 0.8 }, 14.15);
+      glitch(14.56, 5, [], ["#alter-icon"]);
+      // a hand covers the lens…
+      tl.fromTo(
+        "#palm",
+        { x: 1500, y: 1250, rotation: -24, scale: 0.8 },
+        { x: 0, y: 0, rotation: -6, scale: 1, duration: 0.57, ease: "power2.in" },
+        14.75
+      );
+      tl.to("#palm", { x: -40, y: 12, duration: 1.08, ease: "none" }, 15.32);
+      // …and in the dark, his line from 27/11
+      tl.fromTo("#truth", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, 15.32);
+      tl.to("#truth", { opacity: 0, duration: 0.1 }, 16.26);
+      // …and pulls away on the drop: the real world
+      tl.to("#palm", { x: -2900, y: -1400, rotation: 8, duration: 0.42, ease: "power3.out" }, 16.4);
+      tl.fromTo("#reveal-flash", { opacity: 0.85 }, { opacity: 0, duration: 0.5, ease: "power2.out" }, 16.4);
+
+      // ---------------- S4 · the turn (20.4 – 26.4): real footage first, then the sky
+      tl.fromTo("#s4-sky", { scale: 1.12 }, { scale: 1.06, duration: 6.47, ease: "none" }, 16.4);
+      tl.to("#s4-sky", { opacity: 1, duration: 0.3, ease: "power1.inOut" }, 18.8);
+      tl.to("#s4-grain", { opacity: 0.5, duration: 0.3, ease: "power1.inOut" }, 18.8);
+      tl.to("#s4-shade", { opacity: 0, duration: 0.3, ease: "power1.inOut" }, 18.8);
+      tl.from("#s4 .head", { opacity: 0, duration: 0.4 }, 16.6);
+      tl.from("#s4-l1", { opacity: 0, y: 60, duration: 0.7, ease: "expo.out" }, 17.47);
+      tl.from("#s4-l2", { opacity: 0, y: 60, duration: 0.7, ease: "expo.out" }, 18.37);
+      tl.to("#s4-copy", { opacity: 0, y: -80, duration: 0.45, ease: "power2.in" }, 19.22);
+      tl.from("#s4-logo", { opacity: 0, duration: 0.01 }, 19.62);
+      // the red icon comes back and turns into the Quilla mark
+      tl.fromTo("#s4-red", { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 19.62);
+      tl.to("#s4-red", { scale: 0.6, y: -16, opacity: 0, duration: 0.6, ease: "power2.inOut" }, 20.07);
+      // round caps leave a dot before the stroke draws: hide them until then
+      tl.set("#s4-circle, #s4-keel", { opacity: 0 }, 16.4);
+      tl.set("#s4-circle", { opacity: 1 }, 20.07);
+      tl.set("#s4-keel", { opacity: 1 }, 20.47);
+      tl.to("#s4-circle", { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power2.inOut" }, 20.07);
+      tl.to("#s4-keel", { attr: { "stroke-dashoffset": 0 }, duration: 0.6, ease: "power2.out" }, 20.47);
+      tl.from("#s4-word", { opacity: 0, x: -30, duration: 0.6, ease: "expo.out" }, 20.27);
+      tl.to("#s4-tag", { opacity: 1, duration: 0.5 }, 20.97);
+      tl.to("#s4-logo, #s4-tag, #s4 .head", { opacity: 0, scale: 0.97, duration: 0.35, ease: "power2.in" }, 22.47);
+
+      // ---------------- S5 · the calculator (28 – 35)
+      tl.from("#s5 .head", { opacity: 0, duration: 0.3 }, 22.87);
+      tl.fromTo("#s5-sky", { scale: 1.06 }, { scale: 1, duration: 7, ease: "none" }, 22.87);
+      tl.fromTo(
+        "#qcard",
+        { opacity: 0, x: 220, rotationY: -34, rotationX: 8, z: -260 },
+        { opacity: 1, x: 0, rotationY: -10, rotationX: 2, z: 0, duration: 1.0, ease: "expo.out" },
+        22.97
+      );
+      tl.to("#qcard", { rotationY: -3, rotationX: 0, duration: 2.6, ease: "sine.inOut" }, 23.97);
+      tl.to("#l1", { opacity: 1, duration: 0.01 }, 23.27);
+      tl.from("#l1", { y: 30, duration: 0.5, ease: "expo.out" }, 23.27);
+      // the destination changes and the price follows
+      tl.fromTo("#cur", { x: 1500, y: 1000 }, { x: 1530, y: 292, duration: 0.8, ease: "power3.inOut" }, 23.77);
+      tl.to("#flash", { opacity: 1, duration: 0.08 }, 24.52);
+      tl.set("#dest1", { opacity: 0 }, 24.57);
+      tl.set("#dest2", { opacity: 1 }, 24.57);
+      tl.to("#flash", { opacity: 0, duration: 0.35 }, 24.62);
+      tl.to("#l2", { opacity: 1, duration: 0.01 }, 24.57);
+      tl.from("#l2", { y: 30, duration: 0.5, ease: "expo.out" }, 24.57);
+      count(document.getElementById("price"), 39.5, 74.5, 2, " €", 24.72, 0.7);
+      count(document.getElementById("perday"), 7.9, 14.9, 2, " €", 24.72, 0.7);
+      tl.fromTo("#price", { scale: 1 }, { scale: 1.05, duration: 0.18, yoyo: true, repeat: 1, transformOrigin: "100% 50%" }, 25.37);
+      // click to contract
+      tl.to("#cur", { x: 1385, y: 712, duration: 0.65, ease: "power3.inOut" }, 25.82);
+      tl.to("#go", { scale: 0.97, duration: 0.08, yoyo: true, repeat: 1 }, 26.52);
+      tl.to("#cur", { scale: 0.85, duration: 0.08, yoyo: true, repeat: 1 }, 26.52);
+      tl.to("#l3", { opacity: 1, duration: 0.01 }, 26.07);
+      tl.from("#l3", { y: 30, duration: 0.5, ease: "expo.out" }, 26.07);
+      // "en cinco pasos": the card turns into the five steps, ticked one by one
+      tl.to("#qcard > :not(#qsteps)", { opacity: 0, y: -12, duration: 0.2, ease: "power2.in" }, 26.59);
+      tl.to("#qsteps", { opacity: 1, duration: 0.01 }, 26.77);
+      tl.fromTo("#qsteps .q-head", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 26.77);
+      tl.fromTo("#qsteps .qs", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out", stagger: 0.2, immediateRender: false }, 26.8);
+      tl.to("#qsteps .qs i", { backgroundColor: "#ffffff", duration: 0.08, stagger: 0.2 }, 26.87);
+      tl.to("#qsteps .qs", { backgroundColor: "rgba(255,255,255,0.26)", borderColor: "rgba(255,255,255,0.95)", duration: 0.15, stagger: 0.2 }, 26.87);
+      tl.to("#cur", { opacity: 0, duration: 0.2 }, 27.27);
+      tl.to("#qcard, #steps, #s5 .left, #s5 .head", { opacity: 0, x: -40, duration: 0.35, ease: "power2.in" }, 28.77);
+
+      // ---------------- S5b · the real page, in a glass Safari on the sky (32.35 – 35.6)
+      tl.fromTo("#s5b-sky", { scale: 1.009 }, { scale: 1, duration: 3.25, ease: "none" }, 28.82);
+      tl.from("#s5b .head", { opacity: 0, duration: 0.3 }, 28.92);
+      tl.fromTo(
+        "#safari2",
+        { opacity: 0, y: 160, rotationX: 16, rotationY: -14, z: -220 },
+        { opacity: 1, y: 0, rotationX: 2, rotationY: -7, z: 0, duration: 0.9, ease: "expo.out" },
+        28.92
+      );
+      tl.to("#safari2", { rotationX: 0, rotationY: -3, scale: 1.02, duration: 2.3, ease: "sine.inOut" }, 29.82);
+      tl.fromTo("#s5b-left .l", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out", stagger: 0.1 }, 29.07);
+      // the five steps of the real page: drawn round, then step 3 lights up
+      tl.to("#sf2-ring", { attr: { "stroke-dashoffset": 0 }, duration: 0.55, ease: "power2.inOut" }, 29.77);
+      tl.fromTo("#sf2-pulse", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 30.32);
+      tl.to("#sf2-scroll", { y: -60, duration: 1.3, ease: "power2.inOut" }, 30.52);
+      tl.to("#safari2, #s5b-left, #s5b .head", { opacity: 0, x: -70, duration: 0.3, ease: "power2.in" }, 31.72);
+
+      // ---------------- S6 · the panel (35 – 42.5)
+      tl.fromTo(
+        "#app",
+        { opacity: 0, y: 160, rotationX: 24, z: -320, transformOrigin: "50% 100%" },
+        { opacity: 1, y: 0, rotationX: 0, z: 0, duration: 1.1, ease: "expo.out" },
+        32.07
+      );
+      tl.set("#app", { transformOrigin: "70% 60%" }, 33.27);
+      tl.from("#s6 .fig", { opacity: 0, y: 20, duration: 0.5, ease: "expo.out", stagger: 0.1 }, 32.37);
+      count(document.getElementById("f1"), 0, 6, 0, "", 32.67, 1.2);
+      count(document.getElementById("f2"), 0, 1209.2, 2, " €", 32.67, 1.4);
+      count(document.getElementById("f3"), 0, 1, 0, "", 32.67, 1.0);
+      // "lo cobrado": the figure lights up
+      const paid = document.getElementById("f2").parentElement;
+      tl.fromTo(paid, { boxShadow: "0 0 0 0 rgba(255,255,255,0)" }, { boxShadow: "0 0 0 3px rgba(255,255,255,0.95)", duration: 0.25, yoyo: true, repeat: 1, repeatDelay: 0.35, ease: "power2.out" }, 33.99);
+      // "lo pendiente": the list comes in
+      tl.to("#i1, #i2, #i3", { opacity: 1, duration: 0.3, stagger: 0.2 }, 34.82);
+      tl.from("#i1, #i2, #i3", { x: 40, duration: 0.5, ease: "expo.out", stagger: 0.2 }, 34.82);
+      tl.fromTo("#chat", { opacity: 0, x: 240, rotationY: -26, z: -180 }, { opacity: 1, x: 0, rotationY: 0, z: 0, duration: 0.8, ease: "expo.out" }, 35.62);
+      tl.to("#m1", { opacity: 1, duration: 0.3 }, 35.87);
+      tl.from("#m1", { y: 16, duration: 0.4, ease: "expo.out" }, 35.87);
+      tl.to("#m2", { opacity: 1, duration: 0.3 }, 36.32);
+      tl.from("#m2", { y: 16, duration: 0.4, ease: "expo.out" }, 36.32);
+      tl.to("#m3", { opacity: 1, duration: 0.3 }, 36.77);
+      tl.from("#m3", { y: 16, duration: 0.4, ease: "expo.out" }, 36.77);
+      tl.to("#app", { scale: 1.03, duration: 3.5, ease: "power1.inOut" }, 35.67);
+      // the panel scrolls up and away; the footage of the next scene comes up under it
+      tl.to("#app, #chat", { y: "-=1080", duration: 0.45, ease: "expo.inOut" }, 39.22);
+      sub("#sub8a", 32.37, 34.12);
+      sub("#sub8b", 34.17, 37.22);
+
+      // ---------------- S7 · the editor (42.15 – 46.75): words and footage scroll as one reel
+      tl.fromTo("#reel-v, #s7 .shade", { y: 1080 }, { y: 0, duration: 0.45, ease: "expo.inOut" }, 39.22);
+      tl.fromTo("#s7 .head, #s7 .center", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 39.52);
+      [40.37, 41.37].forEach((at, k) => {
+        tl.to("#reel1", { y: -230 * (k + 1), duration: 0.5, ease: "expo.inOut" }, at);
+        tl.to("#reel2", { y: -66 * (k + 1), duration: 0.5, ease: "expo.inOut" }, at);
+        tl.to("#reel-v", { y: -1080 * (k + 1), duration: 0.5, ease: "expo.inOut" }, at);
+      });
+      // out: the whole scene scrolls up and the close rides in from below
+      tl.to("#reel-v", { y: -3240, duration: 0.5, ease: "expo.inOut" }, 42.37);
+      tl.to("#s7 .shade, #s7 .head, #s7 .center", { y: "-=1080", duration: 0.5, ease: "expo.inOut" }, 42.37);
+      sub("#sub9", 39.77, 41.92);
+
+      // ---------------- S7b · open source: the four commands (45.9 – 48.3), under "Es código abierto."
+      const typeLine = (sel, at, dur) => {
+        const n = document.querySelectorAll(sel + " .ch").length;
+        tl.to(sel + " .ch", { opacity: 1, duration: 0.01, stagger: dur / n }, at);
+      };
+      tl.fromTo("#s7b-tv", { y: 1080 }, { y: 0, duration: 0.5, ease: "expo.inOut" }, 42.37);
+      // the commands type themselves as soon as the terminal lands
+      typeLine("#t3c1", 42.05, 0.36);
+      typeLine("#t3c2", 42.48, 0.26);
+      typeLine("#t3c3", 42.80, 0.14);
+      tl.fromTo("#t3o3", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.15 }, 43.67);
+      typeLine("#t3c4", 43.18, 0.1);
+      tl.fromTo("#t3o4", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.15 }, 44.02);
+      tl.fromTo("#t3tag", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 42.87);
+      tl.fromTo("#t3o4 b", { textShadow: "0 0 0 rgba(255,255,255,0)" }, { textShadow: "0 0 18px rgba(255,255,255,0.9)", duration: 0.25, yoyo: true, repeat: 1 }, 44.22);
+      tl.to("#s7b-tv", { y: -1080, duration: 0.5, ease: "expo.inOut" }, 44.77);
+
+      // ---------------- S8 · close (46.2 – 56): white and red fight, then the TV goes off
+      tl.fromTo("#s8-tv", { y: 1080 }, { y: 0, duration: 0.5, ease: "expo.inOut" }, 44.77);
+      tl.to("#s8-circle", { attr: { "stroke-dashoffset": 0 }, duration: 0.55, ease: "power2.inOut" }, 45.07);
+      tl.to("#s8-keel", { attr: { "stroke-dashoffset": 0 }, duration: 0.45, ease: "power2.out" }, 45.37);
+      tl.from("#s8-lock .word", { opacity: 0, x: -30, duration: 0.5, ease: "expo.out" }, 45.12);
+      tl.from("#s8-meta", { opacity: 0, duration: 0.4 }, 45.57);
+      tl.to("#v1", { opacity: 1, duration: 0.01 }, 45.97);
+      tl.from("#v1", { y: 30, duration: 0.5, ease: "expo.out" }, 45.97);
+      tl.to("#v2", { opacity: 1, duration: 0.01 }, 46.8);
+      tl.from("#v2", { y: 30, duration: 0.5, ease: "expo.out" }, 46.8);
+      tl.to("#v3", { opacity: 1, duration: 0.01 }, 47.67);
+      tl.from("#v3", { y: 20, duration: 0.5, ease: "expo.out" }, 47.67);
+      tl.to("#s8-repo", { opacity: 1, duration: 0.6 }, 49.32);
+      tl.from("#s8-repo", { y: 20, duration: 0.6, ease: "expo.out" }, 49.32);
+
+      // the two modes of the close: Quilla's white and his red
+      const s8bars = [...document.querySelectorAll("#s8-fx .bar")];
+      const RGB = "-3px 0 rgba(255,30,30,0.6), 3px 0 rgba(90,200,255,0.16)";
+      const mode = (at, red) => {
+        tl.set("#s8-tv", { backgroundColor: red ? "rgba(5,5,5,1)" : "rgba(5,5,5,0)", color: red ? "#ededeb" : "#111111" }, at);
+        tl.set("#s8-meta, #v3, #s8-repo span", { color: red ? "#ff3b3b" : "#5e5e5a" }, at);
+        tl.set("#v2", { color: red ? "#ff2a2a" : "#111111" }, at);
+        tl.set("#s8-frame", { borderColor: red ? "rgba(255,255,255,0.16)" : "#e3e3e0", "--mk": red ? "#ff2a2a" : "#111111" }, at);
+        tl.set("#s8-repo", { borderTopColor: red ? "#2a2a2a" : "#e3e3e0" }, at);
+        tl.set("#s8-mark", { opacity: red ? 0 : 1 }, at);
+        tl.set("#s8-red", { opacity: red ? 1 : 0 }, at);
+        tl.set("#s8-fx", { opacity: red ? 1 : 0 }, at);
+        tl.set("#s8-lock .word, #v1, #v2", { textShadow: red ? RGB : "none" }, at);
+      };
+      // a switch is three frames of torn signal, then the other mode
+      const flip = (at, red) => {
+        tl.set("#s8-fx", { opacity: 1 }, at - 0.1);
+        glitch(at - 0.1, 3, [], ["#s8-lock", "#s8 .verbs"], s8bars);
+        mode(at, red);
+      };
+      flip(46.8, true); //   "mejoradlo," lands in red
+      flip(47.67, false); //  "y enseñadme lo que hagáis." back in white
+      flip(48.97, true); //   the red pushes back
+      flip(49.22, false);
+      flip(50.62, true); //    a two-frame flash
+      flip(50.69, false);
+      flip(51.57, true);
+      flip(51.74, false);
+
+      // the old TV switches off: the picture folds into a line, the line into a dot, and the dot is red
+      tl.set("#s8-black", { opacity: 1 }, 52.07);
+      tl.set("#s8-tv", { backgroundColor: "#ffffff" }, 52.07);
+      tl.to("#tv-white", { opacity: 1, duration: 0.16, ease: "power2.in" }, 52.07);
+      tl.to("#s8-tv", { scaleY: 0.004, duration: 0.2, ease: "power4.in" }, 52.07);
+      tl.set("#s8-tv", { opacity: 0 }, 52.27);
+      tl.set("#crt-line", { opacity: 1 }, 52.27);
+      tl.fromTo("#crt-line", { scaleX: 1 }, { scaleX: 0.006, duration: 0.2, ease: "power3.in", immediateRender: false }, 52.27);
+      tl.set("#crt-line", { opacity: 0 }, 52.47);
+      tl.fromTo("#crt-dot", { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.4, duration: 0.6, ease: "power2.in", immediateRender: false }, 52.47);
+
+      // the picture bumps with the beat (129 bpm) only as each main scene starts, fading out,
+      // so the sync is felt and then the picture stays still
+      const SCENES = [[0, 4], [3.6, 4], [8.6, 4], [16.4, 5], [22.87, 4], [28.82, 2], [32.07, 4], [39.22, 4], [42.37, 2], [44.77, 4]];
+      SCENES.forEach(([s, n]) => {
+        const k0 = Math.ceil((s + 0.12 - 0.1602) / 0.4644);
+        for (let i = 0; i < n; i++) {
+          const at = 0.1602 + (k0 + i) * 0.4644;
+          tl.fromTo("#root", { scale: 1 + 0.014 * (1 - i / n) }, { scale: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, at);
+        }
+      });
+      tl.fromTo("#root", { scale: 1.05 }, { scale: 1, duration: 0.5, ease: "expo.out", immediateRender: false }, 16.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

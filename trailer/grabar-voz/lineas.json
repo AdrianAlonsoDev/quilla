@@ -1,0 +1,116 @@
+[
+  {
+    "id": "01",
+    "start": 0.25,
+    "dur": 1.2,
+    "max": 2.3,
+    "frases": [["Me han robado un proyecto.", 0]]
+  },
+  {
+    "id": "01b",
+    "start": 1.75,
+    "dur": 2.0,
+    "max": 2.4,
+    "nueva": true,
+    "frases": [["Y hoy os lo regalo entero.", 0]]
+  },
+  {
+    "id": "02",
+    "start": 2.8,
+    "dur": 4.7,
+    "max": 5.2,
+    "frases": [
+      [
+        "Unos clientes me encargaron un proyecto y, cuando tocaba pagar, lo rehicieron con IA.",
+        0
+      ]
+    ],
+    "nueva": true
+  },
+  {
+    "id": "04",
+    "start": 12.7,
+    "dur": 2.23,
+    "max": 2.5,
+    "frases": [
+      ["Lo conté en X,", 0.02],
+      ["y os pregunté qué hacía.", 1.08]
+    ]
+  },
+  {
+    "id": "05",
+    "start": 15.4,
+    "dur": 3.75,
+    "max": 4.0,
+    "frases": [
+      ["Votasteis más de dos mil trescientos,", 0.04],
+      ["y ganó subirlo gratis para todos.", 2.04]
+    ]
+  },
+  {
+    "id": "06",
+    "start": 21.67,
+    "dur": 3.46,
+    "max": 5.4,
+    "frases": [
+      ["Así que lo he rehecho desde cero.", 0.02],
+      ["Se llama Quilla.", 2.64]
+    ]
+  },
+  {
+    "id": "07",
+    "start": 27.37,
+    "dur": 4.34,
+    "max": 5.6,
+    "frases": [
+      ["Tu cliente pone su viaje,", 0.04],
+      ["ve el precio al momento,", 1.56],
+      ["y contrata en cinco pasos.", 2.88]
+    ]
+  },
+  {
+    "id": "07b",
+    "start": 33.25,
+    "dur": 2.25,
+    "max": 3.1,
+    "nueva": true,
+    "frases": [["Trae un negocio de ejemplo para probarlo entero.", 0]]
+  },
+  {
+    "id": "08",
+    "start": 36.57,
+    "dur": 4.61,
+    "max": 7.0,
+    "frases": [
+      ["Lo llevas todo desde un panel:", 0],
+      ["lo cobrado,", 1.6],
+      ["lo pendiente,", 2.44],
+      ["y el chat con cada cliente.", 3.32]
+    ]
+  },
+  {
+    "id": "09",
+    "start": 43.97,
+    "dur": 1.9,
+    "max": 3.0,
+    "frases": [["Lo adaptas a tu negocio desde un editor.", 0]]
+  },
+  {
+    "id": "10a",
+    "start": 47.17,
+    "dur": 0.96,
+    "max": 2.6,
+    "frases": [["Es código abierto.", 0]]
+  },
+  {
+    "id": "10b",
+    "start": 50.3,
+    "dur": 2.93,
+    "max": 4.5,
+    "frases": [
+      ["Copiadlo,", 0.04],
+      ["mejoradlo,", 0.78],
+      ["y enseñadme lo que hagáis.", 1.7]
+    ]
+  }
+]
