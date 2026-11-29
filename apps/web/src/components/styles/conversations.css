@@ -1,0 +1,290 @@
+/* Request, conversation and owner workspace compositions. */
+.narrow {
+  max-width: 800px;
+}
+/* One line for the whole contracting journey: form, quote and simulated payment. */
+.journey {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  list-style: none;
+}
+.journey li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 14px 7px 7px;
+  border-radius: 100px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.journey-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-1);
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.journey-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.journey .current {
+  background: var(--hero);
+  color: var(--hero-ink);
+}
+.journey .current .journey-mark {
+  background: var(--hero-ink);
+  color: var(--hero);
+}
+.journey .done {
+  color: var(--text);
+}
+.journey .done .journey-mark {
+  background: var(--lime-grad);
+  color: #0e0f12;
+}
+.conversation-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 10px;
+}
+.conversation-row {
+  min-width: 0;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 22px;
+  background: var(--surface-1);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  text-decoration: none;
+}
+.conversation-row:hover {
+  border-color: var(--sky);
+}
+.conversation-row.has-unread {
+  border-left: 4px solid var(--sky);
+}
+.conversation-copy {
+  flex: 1;
+  min-width: 0;
+}
+.conversation-copy p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+  margin: 8px 0;
+}
+.conversation-copy small {
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.conversation-meta {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+.unread-pill {
+  background: var(--hero);
+  color: var(--hero-ink);
+  border-radius: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.messages {
+  display: grid;
+  gap: 14px;
+}
+.messages .message {
+  margin: 0;
+  max-width: 95%;
+}
+.messages .from-team {
+  margin-left: 5%;
+  background: var(--surface-2);
+}
+.messages .message-author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.messages .preserve-lines {
+  overflow-wrap: anywhere;
+}
+.conversation-detail .panel .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.conversation-detail .panel details > form {
+  margin-top: 16px;
+}
+/* Narrow screens name only the current stage; the others keep their number. */
+@media (max-width: 760px) {
+  .journey li:not(.current) {
+    padding: 7px;
+  }
+  .journey li:not(.current) .journey-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .journey .current {
+    flex: 0 1 auto;
+  }
+}
+@media (max-width: 600px) {
+  .conversation-row {
+    padding: 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .conversation-copy {
+    flex-basis: calc(100% - 55px);
+  }
+  .conversation-meta {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .form-actions > .button {
+    flex: 1 1 180px;
+  }
+}
+
+.price-table input {
+  width: 130px;
+  min-height: 40px;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
+}
+.messages .message {
+  max-width: min(78%, 62ch);
+  justify-self: start;
+  width: fit-content;
+}
+.messages .from-team,
+.messages .internal {
+  justify-self: end;
+  margin-left: 0;
+}
+.messages .from-team {
+  background: color-mix(in srgb, var(--hero) 20%, var(--surface-1));
+}
+.message-composer .tabs {
+  margin-bottom: 14px;
+}
+.message-composer.is-internal textarea {
+  background: var(--lilac-soft);
+  border: 1px dashed var(--lilac-ink);
+}
+.message-composer.is-internal .field > small {
+  color: var(--lilac-ink);
+}
+.conversation-refresh {
+  justify-content: flex-end;
+}
+.conversation-refresh .button {
+  min-height: 40px;
+}
+.conversation-heading .page-heading {
+  margin-top: 16px;
+  margin-bottom: 24px;
+}
+@media (max-width: 600px) {
+  .conversation-heading .page-heading {
+    margin-top: 12px;
+    margin-bottom: 16px;
+  }
+  .conversation-heading h1 {
+    font-size: 27px;
+    line-height: 1.2;
+  }
+  .conversation-heading .page-heading-desc {
+    margin-top: 8px;
+  }
+  .conversation-heading .page-heading-action {
+    margin-top: 0;
+  }
+  .conversation-detail > .sheet {
+    padding: 12px;
+  }
+  .conversation-title {
+    display: none;
+  }
+  .conversation-detail .conversation-refresh {
+    margin-top: 0;
+  }
+  .messages .message {
+    max-width: 88%;
+    padding: 14px;
+  }
+  .message-composer .tabs {
+    display: flex;
+  }
+  .message-composer .tab {
+    flex: 1;
+    white-space: normal;
+  }
+}
+.file-picker {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  min-width: 0;
+}
+.file-picker input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+}
+.file-picker:focus-within .button {
+  outline: 2px solid var(--sky);
+  outline-offset: 3px;
+}
+.file-name {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 400;
+}
+.conversation-detail details > summary {
+  list-style: none;
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+}
+.conversation-detail details > summary::-webkit-details-marker {
+  display: none;
+}
+.conversation-detail details > summary::before {
+  content: "›";
+  display: inline-block;
+  font-weight: 600;
+}
+.conversation-detail details[open] > summary::before {
+  transform: rotate(90deg);
+}

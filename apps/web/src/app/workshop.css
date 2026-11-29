@@ -1,0 +1,347 @@
+/* Product compositions built on the shared, Fable-directed visual system. */
+.preserve-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.source-text {
+  max-height: 520px;
+  overflow: auto;
+  padding: 20px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.validation-detail {
+  white-space: pre-wrap;
+  font-size: 12px;
+  max-height: 420px;
+  overflow: auto;
+}
+.demo-picker {
+  padding: 18px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.demo-picker > * + * {
+  margin-top: 12px;
+}
+.auth-aside h1 {
+  font-size: clamp(34px, 4vw, 60px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+.auth-sheet h2 {
+  font-size: 36px;
+}
+.auth-aside .keel-drawing {
+  max-height: 300px;
+}
+.toolbar {
+  align-items: end;
+}
+.toolbar .field {
+  min-width: 0;
+}
+.toolbar input {
+  min-width: 220px;
+}
+.summary-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.summary-grid .summary-cell > :last-child {
+  font-size: 13px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+.product-choice {
+  text-decoration: none;
+}
+.product-choice .keel-drawing {
+  max-height: 220px;
+}
+.product-choice h2 {
+  font-size: 28px;
+}
+
+.handbook {
+  max-width: 1020px;
+  margin: auto;
+  padding: 32px 40px 64px;
+}
+.handbook header {
+  padding: 80px 0 32px;
+  max-width: 760px;
+}
+.handbook h1 {
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+.handbook .lede {
+  font-size: 21px;
+  max-width: 650px;
+  margin-top: 24px;
+}
+.handbook > section {
+  background: var(--surface-1);
+  border-radius: var(--r-xl);
+  padding: 28px;
+  margin-block: 20px;
+}
+.handbook section > * + * {
+  margin-top: 20px;
+}
+.handbook h2 {
+  font-size: 36px;
+  line-height: 1.12;
+}
+.handbook p {
+  max-width: 760px;
+}
+.architecture-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.handbook footer {
+  border-top: 1px solid var(--border-strong);
+  padding-top: 30px;
+}
+.field input[type="file"] {
+  max-width: 100%;
+  font-size: 13px;
+}
+.fact dd {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .handbook {
+    padding: 24px;
+  }
+  .handbook header {
+    padding-top: 48px;
+  }
+  .architecture-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .auth-aside {
+    display: none;
+  }
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+  .auth-sheet {
+    padding: 40px 24px;
+  }
+  .toolbar {
+    align-items: stretch;
+  }
+  .toolbar input {
+    min-width: 0;
+  }
+}
+@page {
+  margin: 14mm;
+}
+@media print {
+  .app-shell .panel,
+  .app-shell .page-heading-action,
+  .app-shell .keel-line,
+  .app-shell .journey,
+  .app-shell .activity-trail,
+  .app-shell .page-heading:has(+ :is(.keel-line, .journey)) {
+    display: none !important;
+  }
+  .app-shell .split {
+    display: block;
+  }
+  .app-shell .document {
+    border: 0;
+  }
+  .app-shell .page {
+    padding: 0;
+  }
+}
+
+.product-illustration {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  background: var(--surface-2);
+  color: var(--sky);
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-lg);
+  margin: 20px 0;
+}
+
+.portal-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.plan-card {
+  padding: 28px;
+  background: var(--surface-1);
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-decoration: none;
+  min-width: 0;
+}
+.plan-card h2 {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  letter-spacing: -0.025em;
+}
+.plan-card .text-link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-new {
+  border-style: dashed;
+  justify-content: center;
+  background: var(--surface-2);
+}
+.new-plan-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: var(--surface-1);
+}
+
+.activation-checklist {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.activation-checklist p + p {
+  margin-top: 8px;
+}
+.activation-checklist span {
+  margin-right: 6px;
+}
+@media (max-width: 640px) {
+  .portal-bento {
+    grid-template-columns: 1fr;
+  }
+  .plan-card {
+    padding: 22px;
+  }
+}
+.hero-count > span {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-top: 10px;
+}
+.desk-hero-details {
+  justify-content: space-between;
+  align-items: end;
+}
+.desk-hero-details p {
+  margin: 4px 0;
+}
+.pipeline-index {
+  font-size: 11px;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+.pipeline-step > span:nth-child(2) {
+  flex: 1;
+}
+.metric-card {
+  text-decoration: none;
+}
+.metric-card > strong {
+  display: block;
+}
+.queue-table .avatar {
+  margin-right: 9px;
+}
+
+.card-label {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: 0;
+  margin: 0;
+  min-width: 0;
+}
+.desk-pipeline > .row {
+  flex-wrap: nowrap;
+}
+.row-action {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.row-action:hover {
+  background: var(--surface-2);
+}
+@media (max-width: 700px) {
+  .queue-table th:nth-child(2),
+  .queue-table td:nth-child(2),
+  .queue-table th:nth-child(5),
+  .queue-table td:nth-child(5),
+  .queue-table th:last-child,
+  .queue-table td:last-child {
+    display: none;
+  }
+  .queue-table {
+    min-width: 440px;
+  }
+}
+.auth-aside > p,
+.auth-aside > small {
+  background: rgba(8, 48, 115, 0.9);
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+}
+.handbook > .keel-drawing {
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.auth-aside > p,
+.auth-aside > small {
+  width: fit-content;
+  max-width: 100%;
+}
+.demo-picker [aria-pressed="true"] {
+  background: var(--surface-3);
+  border-color: var(--text);
+  box-shadow: var(--thumb-shadow);
+}
+.handbook .lede {
+  line-height: 1.4;
+}
+.handbook header h1 {
+  margin-top: 12px;
+}
+.handbook nav .brand-mark {
+  color: var(--text);
+}
+
+.proof-observation {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  padding: 16px;
+  background: var(--surface-2);
+  border-radius: 14px;
+}

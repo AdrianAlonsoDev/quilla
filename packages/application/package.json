@@ -1,0 +1,14 @@
+{
+  "name": "@quilla/application",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@quilla/domain": "workspace:*",
+    "unpdf": "2.1.0",
+    "zod": "4.6.7"
+  }
+}

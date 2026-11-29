@@ -1,0 +1,19 @@
+# Claims and evidence
+
+“Demonstrated” below means the named scenario has passed locally. It does not mean every input, browser, failure mode or deployment has been validated. The [validation record](validation.md) states the revision and actual runs.
+
+| Claim                                                                                | Evidence in the repository                                                                                                | Status and boundary                                                                    |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| A customer cannot read or accept another customer's records or create internal notes | `tests/operations.test.ts`: ownership and internal-message tests                                                          | Demonstrated at the application and SQLite boundary; browser coverage is separate      |
+| Failed acceptance leaves no partial agreement/payment                                | `tests/operations.test.ts`: “rolls back all effects when a payment fails”                                                 | Demonstrated with an injected failure, not an external payment provider                |
+| Accepted terms and price survive product and brand changes                           | `tests/operations.test.ts`: “pins old offers when the brand and product evolve”; immutable-row trigger tests              | Demonstrated with synthetic records                                                    |
+| Retrying an identical submission returns one request                                 | `tests/operations.test.ts`: “retries a request exactly once per customer submission, including after product publication” | Demonstrated for retries with the same submission token, not unrelated new submissions |
+| Stale draft edits, publication and discard are rejected                              | `tests/operations.test.ts`: “makes draft retries idempotent and rejects stale edits, publication and discard”             | Demonstrated with optimistic revisions and a single SQLite writer                      |
+| Landing prices follow the actual example definitions                                 | `tests/product-promise.test.ts`                                                                                           | Demonstrated for the two shipped landing examples                                      |
+| A first-time adopter can install and complete five tasks                             | Fresh-agent reports summarized in `first-use.md`                                                                          | Three fresh agents completed all five tasks; see `first-use.md`. Not human research    |
+| A running public business can use Quilla as-is                                       | No such evidence                                                                                                          | Not claimed; payments, delivery, operations and deployment need additional work        |
+| Uploading an arbitrary PDF creates a complete business                               | No such evidence                                                                                                          | Not claimed; offline extraction supplies name/summary only                             |
+
+Run `pnpm test` for the checked-in domain/integration suite. The interactive proof at `/prueba` and checked-in browser journeys provide complementary, bounded evidence; see [validation](validation.md).
+
+Landing illustrations use shipped definitions, not the workspace's published product. The runtime application uses the workspace catalog.

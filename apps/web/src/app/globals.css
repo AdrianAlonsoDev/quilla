@@ -1,0 +1,9 @@
+/* A single ordered entry point keeps the same cascade in dev and production. */
+@layer foundation, workshop, business, workbench;
+@import "../../../../packages/ui/src/styles.css" layer(foundation);
+@import "./workshop.css" layer(workshop);
+@import "../components/business-layout.css" layer(business);
+@import "../components/workbench.css" layer(workbench);
+@import "../components/proof.css" layer(workshop);
+/* The square grid theme. Unlayered and last, so it wins over every layer above. */
+@import "./square.css";

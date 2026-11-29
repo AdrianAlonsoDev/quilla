@@ -1,0 +1,112 @@
+/* Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--canvas);
+  color: var(--text);
+  font: 400 15px/22px var(--font-sans);
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-sans);
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+h2 {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+a {
+  color: var(--sky);
+  text-underline-offset: 3px;
+}
+ul,
+ol {
+  padding-left: 20px;
+}
+.sheet li + li,
+.panel li + li,
+.document li + li {
+  margin-top: 6px;
+}
+small {
+  font-size: 13px;
+  line-height: 18px;
+}
+img,
+svg {
+  max-width: 100%;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--hero);
+  color: var(--hero-ink);
+}
+[hidden] {
+  display: none !important;
+}
+[aria-busy="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+details > * + * {
+  margin-top: 10px;
+}

@@ -1,0 +1,99 @@
+/* Legal pages: one narrow column in the square grid look (hairlines, numbered
+ * rows, no rounded corners). */
+.legal {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 32px var(--legal-pad, 24px) 96px;
+}
+.legal__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.legal__bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 14px;
+}
+.legal__bar a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+.legal header {
+  padding: 56px 0 24px;
+}
+.legal h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+.legal__date {
+  margin-top: 12px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.legal__template {
+  margin: 8px 0 8px;
+  padding: 16px 20px;
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.legal ol.legal__sections {
+  list-style: none;
+  counter-reset: legal;
+  padding: 0;
+}
+.legal__sections > li {
+  counter-increment: legal;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 0 8px;
+  padding: 28px 0;
+  border-top: 1px solid var(--border);
+}
+.legal__sections > li::before {
+  content: counter(legal, decimal-leading-zero);
+  font-family: var(--font-mono, "Geist Mono Variable", monospace);
+  font-size: 13px;
+  color: var(--text-3);
+  padding-top: 6px;
+}
+.legal h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.legal__sections > li > div > * + * {
+  margin-top: 12px;
+}
+.legal__sections ul {
+  padding-left: 20px;
+}
+.legal__sections li li + li {
+  margin-top: 6px;
+}
+.legal__sections p,
+.legal__sections li li {
+  line-height: 1.6;
+}
+.legal footer {
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 14px;
+}
+@media (max-width: 520px) {
+  .legal__sections > li {
+    grid-template-columns: 1fr;
+  }
+  .legal__sections > li::before {
+    padding-top: 0;
+    margin-bottom: 6px;
+  }
+}

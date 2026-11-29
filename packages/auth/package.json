@@ -1,0 +1,14 @@
+{
+  "name": "@quilla/auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./factory": "./src/factory.ts"
+  },
+  "dependencies": {
+    "better-auth": "1.7.21",
+    "@quilla/database": "workspace:*"
+  }
+}

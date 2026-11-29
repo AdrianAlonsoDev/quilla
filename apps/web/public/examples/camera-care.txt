@@ -1,0 +1,12 @@
+Nombre: Cuidado de cámaras
+Resumen: Mantenimiento anual y asistencia para equipos de fotógrafos independientes.
+
+Este negocio ficticio ofrece un servicio de mantenimiento de cámaras durante un año.
+Solicita la marca, el modelo, el número de serie y el valor de compra de la cámara.
+El plan esencial cuesta 139 EUR al año. El completo cuesta 229 EUR.
+El servicio empieza en la fecha solicitada y dura 365 días naturales.
+Los clientes pueden comunicar incidencias y adjuntar fotografías o documentos PDF.
+El equipo revisa cada contrato antes de activarlo.
+
+Es una descripción de demostración, no un contrato ni un seguro real.
+Al importarla sin IA solo se extraen nombre y resumen. Elige mantenimiento de bicicletas como base y adapta sus campos y condiciones antes de publicar.

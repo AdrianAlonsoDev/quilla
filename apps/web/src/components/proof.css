@@ -1,0 +1,242 @@
+/* Visible guarantees: readable conclusions first, exact observations on demand. */
+.proof-page {
+  max-width: 1040px;
+  margin: auto;
+  padding: 24px 28px 32px;
+}
+.proof-page > header {
+  margin: 24px 0 20px;
+}
+.proof-page h1 {
+  font-size: clamp(34px, 5vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  margin: 8px 0 12px;
+}
+.proof-page .lede {
+  font-size: 17px;
+  line-height: 1.5;
+  max-width: 60ch;
+}
+.proof-workbench {
+  display: grid;
+  gap: 12px;
+}
+.proof-start {
+  padding: 20px;
+}
+.proof-start h2 {
+  font-size: 20px;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+.proof-start p {
+  max-width: 75ch;
+  margin-bottom: 12px;
+  color: var(--text-2);
+}
+.proof-workbench > [role="status"]:empty {
+  display: none;
+}
+.proof-list {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface-1);
+  overflow: hidden;
+}
+.proof-attempt + .proof-attempt {
+  border-top: 1px solid var(--border);
+}
+.proof-attempt > summary {
+  display: block;
+  padding: 12px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+.proof-attempt > summary::-webkit-details-marker {
+  display: none;
+}
+.proof-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.proof-heading > strong {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.proof-tag {
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  padding: 2px 9px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.proof-attempt[data-verdict="resisted"] .proof-tag {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, var(--surface-1));
+}
+.proof-attempt[data-verdict="broken"] .proof-tag {
+  color: var(--danger);
+  border: 1px solid currentColor;
+}
+.proof-outcome,
+.proof-limit {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+.proof-limit {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.proof-attempt[data-verdict] .proof-limit::after {
+  content: " · Ver\00a0observaciones\00a0+";
+  color: var(--text);
+}
+.proof-attempt[data-verdict][open] .proof-limit::after {
+  content: " · Cerrar −";
+}
+.proof-expanded {
+  padding: 0 20px 20px;
+}
+.proof-expanded p {
+  font-size: 13px;
+}
+.proof-attempt[data-verdict="unverified"] .proof-tag {
+  border: 1px dashed currentColor;
+}
+.proof-expanded h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.proof-checks {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  font-size: 12px;
+}
+.proof-checks li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 20px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.proof-checks li[data-ok="false"] {
+  color: var(--danger);
+}
+.proof-checks strong {
+  font-weight: 500;
+}
+.proof-technical > summary {
+  font-size: 12px;
+  cursor: pointer;
+}
+.proof-table-wrap {
+  max-width: 100%;
+  overflow: auto;
+  margin-top: 12px;
+}
+.proof-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  table-layout: fixed;
+}
+.proof-table-wrap th,
+.proof-table-wrap td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.proof-table-wrap th {
+  font-weight: 500;
+}
+.proof-raw {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  margin-top: 12px;
+  color: var(--text-2);
+}
+.proof-boundaries {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.proof-boundaries h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+.proof-boundaries details {
+  margin-top: 12px;
+}
+@media (max-width: 600px) {
+  .proof-page {
+    padding: 20px 16px 36px;
+  }
+  .proof-page > header {
+    margin: 30px 0 22px;
+  }
+  .proof-page nav {
+    gap: 12px;
+  }
+  .proof-page nav .button {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .proof-page .lede {
+    font-size: 15px;
+  }
+  .proof-start {
+    padding: 18px;
+  }
+  .proof-start p {
+    font-size: 13px;
+  }
+  .proof-attempt > summary {
+    padding: 17px;
+  }
+  .proof-heading {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .proof-heading > strong {
+    font-size: 16px;
+  }
+  .proof-expanded {
+    padding: 0 17px 17px;
+  }
+  .proof-checks li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .proof-checks strong {
+    padding-left: 15px;
+    color: var(--text-2);
+  }
+  .proof-table-wrap table {
+    min-width: 0;
+    table-layout: auto;
+  }
+  .proof-table-wrap th,
+  .proof-table-wrap td {
+    padding: 6px 4px;
+    overflow-wrap: break-word;
+  }
+  .proof-table-wrap .proof-token {
+    word-break: break-all;
+  }
+}
+
+.proof-attempt > summary:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: -3px;
+  border-radius: 10px;
+}

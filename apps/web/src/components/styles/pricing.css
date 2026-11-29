@@ -1,0 +1,244 @@
+/* Pricing uses the same draft as the product editor; no second settings surface. */
+.pricing-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.pricing-workspace {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+.availability > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.availability > p {
+  margin: 14px 0;
+}
+.availability fieldset {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+.availability legend {
+  font-size: 13px;
+  padding: 0 6px;
+}
+.pricing-sheet {
+  min-width: 0;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: clip;
+}
+.pricing-table-heading {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.pricing-table-heading h2 {
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+.pricing-table-heading p {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.pricing-table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+.price-matrix {
+  width: 100%;
+}
+.price-matrix tbody th {
+  text-align: left;
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+}
+.price-matrix td,
+.price-matrix th {
+  padding: 12px 20px;
+}
+.price-matrix td {
+  vertical-align: top;
+}
+.price-cell {
+  min-width: 90px;
+  max-width: 150px;
+}
+.price-input {
+  position: relative;
+}
+.price-input input {
+  width: 100%;
+  padding: 10px 28px 10px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.price-input > span {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.price-cell.changed input {
+  border-color: var(--sky);
+}
+.price-cell input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.price-cell small {
+  font-size: 11px;
+  display: block;
+  margin-top: 4px;
+}
+.price-cell .error-text {
+  color: var(--danger);
+}
+.pricing-savebar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 4;
+  box-shadow: var(--shadow-soft);
+  padding: 16px 20px;
+}
+.pricing-savebar form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.pricing-savebar form > span {
+  margin-right: auto;
+  font-size: 13px;
+}
+.pricing-savebar .form-actions {
+  margin: 0;
+}
+.pricing-savebar .pricing-saved-form .form-actions {
+  display: none;
+}
+@media (max-width: 1024px) {
+  .pricing-savebar {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 700px) {
+  .pricing-table-heading {
+    padding: 18px 16px;
+  }
+  .price-matrix thead {
+    display: none;
+  }
+  .price-matrix tbody {
+    display: grid;
+  }
+  .price-matrix tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 16px;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .price-matrix tbody th {
+    grid-column: 1 / -1;
+    padding: 0 0 2px;
+  }
+  .price-matrix td {
+    padding: 0;
+    border: 0;
+    display: block;
+    min-width: 0;
+  }
+  .price-matrix td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    color: var(--text-2);
+    display: block;
+    margin-bottom: 5px;
+  }
+  .price-cell {
+    min-width: 0;
+    max-width: none;
+  }
+  .price-input input {
+    font-size: 16px;
+    padding-left: 9px;
+    padding-right: 23px;
+  }
+  .price-input > span {
+    right: 9px;
+  }
+  .pricing-savebar {
+    padding: 14px;
+  }
+  .pricing-savebar form > span {
+    flex-basis: 100%;
+  }
+}
+.pricing-savebar[hidden] {
+  display: none;
+}
+.pricing-savebar form {
+  margin: 0;
+}
+.pricing-savebar form > * {
+  margin-block: 0;
+}
+.catalog-copy h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.catalog-copy h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .page:has(.work-board) {
+    padding-top: 18px;
+  }
+  .page:has(.work-board) > * + * {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .data-table.price-matrix {
+    min-width: 0;
+    display: block;
+  }
+  .price-matrix tr {
+    width: 100%;
+  }
+  .price-matrix tbody {
+    width: 100%;
+  }
+}
+
+.page > .notice {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+}
+.pricing-savebar {
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--thumb-shadow);
+}
+.price-cell.unpublished input {
+  box-shadow: inset 3px 0 0 var(--lilac-ink);
+}
+.price-cell.changed input {
+  box-shadow: inset 3px 0 0 var(--sky);
+}
+@media (max-width: 1023px) {
+  .mode-configure .resource-navigation > a:first-child {
+    display: none;
+  }
+}

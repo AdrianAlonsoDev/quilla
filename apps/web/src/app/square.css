@@ -1,0 +1,237 @@
+/* The square grid look: white canvas, hairlines, no rounded corners, Geist for
+ * text and Geist Mono for figures, glass over the sky for what matters most.
+ * It overrides the shared tokens and a few shapes, and is loaded last. */
+:root,
+html[data-theme="light"] {
+  --canvas: #ffffff;
+  --rail: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f5f5f3;
+  --surface-3: #ffffff;
+  --track: #ececea;
+  --border: #e3e3e0;
+  --border-strong: #cfcfcb;
+  --card-border: #e3e3e0;
+  --field-border: #9b9b96;
+  --text: #111111;
+  --text-2: #5e5e5a;
+  --text-3: #757570;
+  --primary-bg: #111111;
+  --primary-fg: #ffffff;
+  --ink-chip: #111111;
+  --thumb-shadow: none;
+}
+html[data-theme="dark"] {
+  --canvas: #0c0c0d;
+  --rail: #0c0c0d;
+  --surface-1: #0c0c0d;
+  --surface-2: #171718;
+  --surface-3: #2a2a2c;
+  --track: #1c1c1e;
+  --border: #2a2a2c;
+  --border-strong: #3b3b3e;
+  --card-border: #2a2a2c;
+  --field-border: #6b6b76;
+  --text: #f5f5f7;
+  --text-2: #a5a5ad;
+  --text-3: #85858f;
+  --primary-bg: #f5f5f7;
+  --primary-fg: #0b0b0d;
+  --ink-chip: #0b0b0d;
+  --thumb-shadow: none;
+}
+:root {
+  --r-xl: 0px;
+  --r-lg: 0px;
+  --r-md: 0px;
+  --r-pill: 0px;
+  --font-sans:
+    "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-mono:
+    "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo,
+    Consolas, monospace;
+  /* One layer draws a square mark at each corner of a framed block. */
+  --mark: linear-gradient(var(--text), var(--text));
+  --marks:
+    var(--mark) 0 0 / 7px 7px no-repeat, var(--mark) 100% 0 / 7px 7px no-repeat,
+    var(--mark) 0 100% / 7px 7px no-repeat,
+    var(--mark) 100% 100% / 7px 7px no-repeat;
+  --glass: rgba(64, 138, 226, 0.34);
+  --glass-line: rgba(255, 255, 255, 0.55);
+}
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+h1,
+h2 {
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+h3 {
+  font-weight: 500;
+}
+.page-heading h1 {
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.05;
+}
+
+/* Side navigation: the current place is a filled bar, counts are small tiles. */
+.rail {
+  border-right: 1px solid var(--border);
+}
+.nav-link[aria-current="page"] {
+  background: var(--surface-2);
+}
+@media (min-width: 1024px) {
+  .rail-nav .nav-link[aria-current="page"] {
+    box-shadow: inset 2px 0 0 var(--text);
+  }
+}
+.badge,
+.work-filter span {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.badge {
+  background: var(--text);
+  color: var(--canvas);
+}
+
+/* The business at a glance: three glass cells over the sky. */
+.desk-figures {
+  position: relative;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  background: var(--sky-top) url("/scenes/open-sky.png") 50% 86% / cover;
+}
+.desk-figures::after,
+.work-list::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  background: var(--marks);
+  pointer-events: none;
+}
+.desk-figure,
+.desk-figure:hover {
+  border-color: var(--glass-line);
+}
+.desk-figure {
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  color: #fff;
+}
+.desk-figure:hover {
+  background: rgba(64, 138, 226, 0.46);
+}
+.desk-figure span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: rgba(255, 255, 255, 0.92);
+}
+.desk-figure span::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+}
+.desk-figure strong {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+.desk-figure small {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Pending work: tabs joined to a framed, numbered list. */
+.work-filters {
+  gap: 0;
+  margin-bottom: 0;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+}
+.work-filter {
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  font-size: 14px;
+}
+.work-filter::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--text-3);
+}
+.work-filter.active {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+.work-filter.active::before {
+  border-color: var(--text);
+  background: var(--text);
+}
+.work-filter span {
+  padding: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.work-list {
+  position: relative;
+  counter-reset: work;
+}
+.work-item {
+  padding: 20px 22px;
+}
+.work-icon,
+.work-activation .work-icon,
+.work-message .work-icon {
+  border: 1px solid var(--border-strong);
+  background: none;
+  color: var(--text);
+}
+.work-subject strong {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.work-item time,
+.work-context span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.unread-pill {
+  padding: 3px 8px;
+  background: var(--text);
+  color: var(--canvas);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+@media (min-width: 1000px) {
+  .work-item {
+    grid-template-columns: 30px 42px minmax(0, 1fr) auto auto;
+    counter-increment: work;
+  }
+  .work-item::before {
+    content: counter(work, decimal-leading-zero);
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+}

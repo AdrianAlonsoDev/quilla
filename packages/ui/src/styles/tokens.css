@@ -1,0 +1,75 @@
+/* Quilla · Open Sky. Tokens, base, primitives, records, desk, shell, responsive, print. */
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f1f2f4;
+  --rail: #e9ebee;
+  --surface-1: #ffffff;
+  --surface-2: #f1f2f4;
+  --surface-3: #ffffff;
+  --track: #e4e6ea;
+  --border: #e2e4e9;
+  --border-strong: #cfd3da;
+  --card-border: transparent;
+  --field-border: #8b919c;
+  --text: #0e0f12;
+  --text-2: #555a64;
+  --text-3: #686e7a;
+  --primary-bg: #0e0f12;
+  --primary-fg: #ffffff;
+  --sky: #0f6bdc;
+  --hero: #cfe0ff;
+  --hero-ink: #0e0f12;
+  --ink-chip: #0e0f12;
+  --lilac: #e7d3f2;
+  --lilac-soft: #f6eefa;
+  --lilac-ink: #7a3f99;
+  --lime: #8fdb4f;
+  --lime-grad: linear-gradient(135deg, #7bd64b, #b8eb5a);
+  --ok: #2c7a12;
+  --warn: #a86400;
+  --danger: #c62f2f;
+  --thumb-shadow:
+    0 1px 2px rgba(14, 15, 18, 0.06), 0 8px 24px -12px rgba(14, 15, 18, 0.12);
+  --sky-top: #1f7bea;
+  --sky-low: #8cc4ff;
+  --r-xl: 28px;
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-pill: 999px;
+  --font-sans:
+    "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0b0b0d;
+  --rail: #131316;
+  --surface-1: #18181b;
+  --surface-2: #212125;
+  --surface-3: #34343a;
+  --track: #212125;
+  --border: #26262b;
+  --border-strong: #34343a;
+  --card-border: #26262b;
+  --field-border: #6b6b76;
+  --text: #f5f5f7;
+  --text-2: #a5a5ad;
+  --text-3: #85858f;
+  --primary-bg: #f5f5f7;
+  --primary-fg: #0b0b0d;
+  --sky: #5aa9ff;
+  --hero: #bfcdeb;
+  --ink-chip: #0b0b0d;
+  --lilac: #d9b8e6;
+  --lilac-soft: #2a2230;
+  --lilac-ink: #d9b8e6;
+  --lime: #b9f06a;
+  --lime-grad: #b9f06a;
+  --ok: #b9f06a;
+  --warn: #f5c66b;
+  --danger: #ff7a7a;
+  --thumb-shadow: inset 0 0 0 1px #45454d;
+}
