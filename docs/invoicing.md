@@ -53,11 +53,23 @@ Ten en cuenta los límites de la factura simplificada:
 
 Un contrato con factura **no se puede cancelar desde la aplicación**. Para anularlo, el equipo devuelve el pago, emite una factura rectificativa (en BeeL., desde su panel) y avisa al cliente. Un pago con tarjeta que llega para un contrato ya cancelado no se factura: se devuelve desde Stripe.
 
-## Pasar a BeeL.
+## Empezar con BeeL. desde cero
 
-1. Crea una cuenta en [app.beel.es](https://app.beel.es) y da de alta la empresa (NIF) que factura. Copia su identificador.
-2. Crea una clave de sandbox en Ajustes → API keys.
-3. Rellena `apps/web/.env.local`:
+Todo esto se hace en el sandbox, que es gratis, no pide tarjeta y no caduca.
+
+1. **Crea una cuenta** en [app.beel.es](https://app.beel.es).
+2. **Da de alta en modo Test la empresa que factura** (su NIF y su domicilio fiscal). El NIF tiene que existir en el censo de la AEAT, también en el sandbox.
+3. **Crea una clave de API** en [Ajustes → API keys](https://app.beel.es/ajustes/api-keys): entorno sandbox y, como mínimo, los permisos `invoices:write` e `invoices:read`. Añade `companies:list` si vas a usar el paso 4. Cópiala al crearla: solo se muestra una vez.
+4. **Busca el identificador de la empresa.** Con la clave en `BEEL_API_KEY`:
+
+   ```sh
+   curl https://app.beel.es/api/v1/me/identity -H "Authorization: Bearer $BEEL_API_KEY"
+   # → data.account_id
+   curl https://app.beel.es/api/v1/accounts/<account_id>/companies -H "Authorization: Bearer $BEEL_API_KEY"
+   # → data.companies[].id es el BEEL_COMPANY_ID
+   ```
+
+5. **Rellena `apps/web/.env.local`** (no va al repositorio):
 
    ```
    INVOICING_PROVIDER=beel
@@ -66,7 +78,9 @@ Un contrato con factura **no se puede cancelar desde la aplicación**. Para anul
    BEEL_VAT_RATE=21
    ```
 
-4. Reinicia el servidor (`pnpm dev` o `pnpm start`), contrata como cliente y abre el contrato: verás su número de factura y el botón **Factura**.
+6. **Reinicia el servidor** (`pnpm dev` o `pnpm start`), contrata como cliente y abre el contrato: verás su número de factura y el botón **Factura**. La factura aparece también en el panel de BeeL., en el entorno de pruebas.
+
+Para facturar de verdad, activa la empresa en producción desde el panel de BeeL., crea una clave `beel_sk_live_…`, configura los pagos con Stripe (ver [Pagos](payments.md)) y añade `BEEL_ALLOW_LIVE=true`. Más detalle en la [documentación de BeeL.](https://docs.beel.es).
 
 ## Qué no hace
 
