@@ -112,12 +112,16 @@ export interface OperationsPort {
     workspaceId: string,
     invoice: Pick<
       Invoice,
-      "agreementId" | "description" | "amountMinor" | "currency"
+      "agreementId" | "environment" | "description" | "amountMinor" | "currency"
     >,
     now: string,
   ): void;
   invoice(workspaceId: string, agreementId: string): Invoice | undefined;
-  pendingInvoices(workspaceId: string, limit?: number): Invoice[];
+  pendingInvoices(
+    workspaceId: string,
+    environment: Invoice["environment"],
+    limit?: number,
+  ): Invoice[];
   markInvoiceIssued(
     workspaceId: string,
     id: string,

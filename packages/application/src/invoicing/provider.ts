@@ -1,4 +1,5 @@
 import type { Invoice } from "@quilla/domain";
+import type { InvoicingEnvironment } from "./config";
 
 export interface IssuedInvoice {
   /** The provider's own id, to fetch the PDF later. */
@@ -13,6 +14,8 @@ export interface IssuedInvoice {
  * invoice could not be issued. */
 export interface InvoicingProvider {
   readonly name: string;
+  /** Only invoices prepared in this environment are issued through it. */
+  readonly environment: InvoicingEnvironment;
   issue(invoice: Invoice): Promise<IssuedInvoice>;
   /** A short-lived link to an issued invoice's PDF. */
   pdfUrl(providerId: string): Promise<string>;
@@ -22,10 +25,11 @@ export interface InvoicingProvider {
  * and explains why on the agreement page instead of stopping the application. */
 export function unavailableInvoicing(
   name: string,
+  environment: InvoicingEnvironment,
   reason: string,
 ): InvoicingProvider {
   const refuse = async (): Promise<never> => {
     throw new Error(reason);
   };
-  return { name, issue: refuse, pdfUrl: refuse };
+  return { name, environment, issue: refuse, pdfUrl: refuse };
 }

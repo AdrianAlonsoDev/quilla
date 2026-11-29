@@ -23,12 +23,14 @@ Se ponen en `apps/web/.env.local` (ver `.env.example`).
 
 **Producción solo con cobros reales.** Una clave `beel_sk_live_…` exige `BEEL_ALLOW_LIVE=true` y `PAYMENTS_PROVIDER=stripe`: una factura de producción llega a la AEAT y no se puede borrar, y un pago simulado no se factura. Con una clave de sandbox sí puedes combinarla con el pago simulado para recorrer el flujo entero sin Stripe.
 
+**Cada factura recuerda su entorno.** Una factura preparada con una clave de sandbox solo se emite con una clave de sandbox, y una de producción solo con una de producción. Si pasas de sandbox a producción, lo que quedó pendiente en sandbox no se emite nunca contra la AEAT real: el contrato lo indica. Con una clave de producción, un pago simulado no prepara factura.
+
 **Nunca hay vuelta atrás silenciosa.** Si `INVOICING_PROVIDER=beel` y falta algo, Quilla sigue preparando las facturas y las deja pendientes con el motivo a la vista en el contrato. No pasa a "sin facturas" por su cuenta.
 
 ## Cómo funciona
 
-1. Se registra un pago: el simulado al aceptar el presupuesto, o el de tarjeta cuando llega el aviso firmado de Stripe. **En la misma transacción** se prepara la factura del contrato con lo que dice el presupuesto aceptado: producto, referencia del contrato, periodo e importe. No hay pago sin su factura preparada ni factura sin pago.
-2. Cuando la transacción ya ha terminado, el servidor emite en segundo plano las facturas pendientes. Nunca se llama a la red dentro de una transacción SQL.
+1. Se registra un pago: el simulado al aceptar el presupuesto, o el de tarjeta cuando llega el aviso firmado de Stripe. **En la misma transacción** se prepara la factura del contrato con lo que dice el presupuesto aceptado: producto, referencia del contrato, periodo e importe. La factura se guarda junto con el pago o no se guarda ninguno de los dos.
+2. Cuando la transacción ya ha terminado, el servidor emite en segundo plano las facturas pendientes: tras aceptar un presupuesto con pago simulado y tras el aviso de Stripe. Nunca se llama a la red dentro de una transacción SQL.
 3. Si BeeL. la emite, el contrato guarda su número. Si falla, **sigue pendiente** y el equipo ve el motivo del último intento en el contrato, con el botón **Emitir facturas pendientes**.
 4. El cliente y el equipo descargan el PDF desde el contrato (botón **Factura**). El enlace se pide a BeeL. en cada clic porque caduca a los pocos minutos.
 
@@ -45,11 +47,11 @@ Ten en cuenta los límites de la factura simplificada:
 - Nunca por encima de 3.000 €, IVA incluido ([SIM-001](https://docs.beel.es/rules/simplified#sim-001)). BeeL. la rechaza y el contrato muestra el motivo.
 - Por encima de 400 €, solo para las actividades del artículo 4.2 del Reglamento de facturación, como el comercio minorista ([SIM-002](https://docs.beel.es/rules/simplified#sim-002)). Esto te toca comprobarlo a ti.
 
-**El seguro de ejemplo no es el caso.** Las operaciones de seguro están exentas de IVA y, en general, no obligan a facturar. Esta integración está pensada para negocios que facturan con IVA, como el taller de bicicletas. Confirma tus obligaciones con tu asesor.
+**El seguro de ejemplo no es el caso.** Las operaciones de seguro están exentas de IVA y, en general, no obligan a facturar. Esta integración está pensada para negocios que facturan sus servicios con IVA. Confirma tus obligaciones con tu asesor.
 
 ## Cancelaciones y reembolsos
 
-Un contrato con factura **no se puede cancelar desde la aplicación**. Para anularlo, el equipo devuelve el pago, emite una factura rectificativa desde el panel de BeeL. y avisa al cliente. Un pago con tarjeta que llega para un contrato ya cancelado no se factura: se devuelve desde Stripe.
+Un contrato con factura **no se puede cancelar desde la aplicación**. Para anularlo, el equipo devuelve el pago, emite una factura rectificativa (en BeeL., desde su panel) y avisa al cliente. Un pago con tarjeta que llega para un contrato ya cancelado no se factura: se devuelve desde Stripe.
 
 ## Pasar a BeeL.
 
@@ -74,6 +76,6 @@ Facturas completas con NIF del cliente, operaciones exentas o con varios tipos d
 
 - `packages/application/src/invoicing/` contiene la configuración (`invoicingConfig`), la interfaz `InvoicingProvider` e `InvoiceDispatcher`.
 - `apps/web/src/server/invoicing/` contiene el proveedor de BeeL. con el SDK oficial y el cuerpo de la factura (`invoiceBody`, puro y probado sin red).
-- `InvoiceDispatcher.issuePending(workspaceId)` se ejecuta de una en una (no hay dos emisiones a la vez) y nunca lanza por un fallo del proveedor: lo guarda en la factura.
-- La migración 7 añade la tabla `invoices`.
-- Para añadir otro proveedor, implementa `InvoicingProvider` y elígelo en `invoicingProviderFromEnv`.
+- `InvoiceDispatcher.issuePending(workspaceId)` se ejecuta de una en una (no hay dos emisiones a la vez), solo toma las facturas del entorno de su proveedor y nunca lanza por un fallo del proveedor: lo guarda en la factura.
+- La migración 7 añade la tabla `invoices`, con el entorno (`test` o `live`) de cada factura. No crea facturas para los pagos anteriores.
+- Para añadir otro proveedor, implementa `InvoicingProvider` (con su `environment`) y elígelo en `invoicingProviderFromEnv`.

@@ -1,9 +1,9 @@
 export {
   invoicingConfig,
   InvoicingConfigError,
-  vatRates,
-  defaultVatRate,
+  environmentOf,
   type InvoicingConfig,
+  type InvoicingEnvironment,
   type VatRate,
 } from "./config";
 export {

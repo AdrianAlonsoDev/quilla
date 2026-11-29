@@ -5,6 +5,7 @@ import {
   type Actor,
   type Agreement,
   type Offer,
+  type Payment,
 } from "@quilla/domain";
 
 import { idSchema, accessible, requireStaff } from "./access";
@@ -89,6 +90,7 @@ export class Agreements {
           actor.workspaceId,
           this.context.repo.agreement(actor.workspaceId, id)!,
           offer,
+          "demo",
           timestamp,
         );
       }
@@ -247,7 +249,13 @@ export class Agreements {
           );
           return "recorded";
         }
-        this.queueInvoice(data.workspaceId, agreement, offer, timestamp);
+        this.queueInvoice(
+          data.workspaceId,
+          agreement,
+          offer,
+          data.provider,
+          timestamp,
+        );
         this.context.repo.audit(
           system,
           agreement.id,
@@ -266,19 +274,24 @@ export class Agreements {
     );
   }
   /** Prepares the invoice of the payment just recorded, inside its transaction,
-   * so a payment never commits without its invoice. The line is built from the
-   * accepted offer: what was contracted, its reference and its period. */
+   * so the invoice commits with the payment or not at all. The line is built
+   * from the accepted offer: what was contracted, its reference and its period.
+   * A simulated payment collected no money, so a live provider never invoices it. */
   private queueInvoice(
     workspaceId: string,
     agreement: Agreement,
     offer: Offer,
+    collectedBy: Payment["provider"],
     now: string,
   ) {
-    if (!this.context.invoicing) return;
+    const environment = this.context.invoicing;
+    if (!environment || (environment === "live" && collectedBy === "demo"))
+      return;
     this.context.repo.queueInvoice(
       workspaceId,
       {
         agreementId: agreement.id,
+        environment,
         description: `${offer.snapshot.name} · ${agreement.reference} · del ${dayLabel(agreement.startsOn)} al ${dayLabel(agreement.endsOn)}`,
         amountMinor: offer.amountMinor,
         currency: offer.currency,
@@ -340,7 +353,7 @@ export class Agreements {
         );
       if (invoice)
         throw new DomainError(
-          "Este contrato ya tiene factura y una factura no se borra. Para anularlo, devuelve el pago, emite una factura rectificativa desde BeeL. y avisa al cliente.",
+          "Este contrato ya tiene factura y una factura no se borra. Para anularlo, devuelve el pago, emite una factura rectificativa y avisa al cliente.",
           "CONFLICT",
         );
       if (payment?.provider === "stripe")

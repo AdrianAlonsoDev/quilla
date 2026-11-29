@@ -1,7 +1,11 @@
 /** Pure parts of the BeeL. invoice, kept free of `server-only` and of the SDK
  * client so they can be unit-tested without a network. */
-import type { CreateInvoiceOnceRequest } from "@beel_es/sdk";
-import type { VatRate } from "@quilla/application";
+import {
+  BeeLApiError,
+  type CreateInvoiceOnceRequest,
+  type components,
+} from "@beel_es/sdk";
+import type { IssuedInvoice, VatRate } from "@quilla/application";
 import { DomainError, type Invoice } from "@quilla/domain";
 
 /** BeeL. takes every amount in euros (rule TAX-013). */
@@ -41,4 +45,35 @@ export function invoiceBody(
     ],
     options: { issue_directly: true },
   };
+}
+
+/** The invoice BeeL. holds for the agreement. `createOnce` returns it whatever
+ * its status, and someone may have changed it by hand in BeeL.: only a numbered
+ * invoice that is not voided counts as issued. */
+export function issuedInvoice(invoice: {
+  id: string;
+  status: components["schemas"]["InvoiceStatus"];
+  invoice_number?: string | null;
+}): IssuedInvoice {
+  if (invoice.status === "VOIDED")
+    throw new Error(
+      "La factura de este contrato está anulada en BeeL.: revísala allí.",
+    );
+  if (!invoice.invoice_number)
+    throw new Error(
+      `La factura de este contrato está en BeeL. sin emitir (${invoice.status}): emítela allí y vuelve a intentarlo.`,
+    );
+  return { providerId: invoice.id, number: invoice.invoice_number };
+}
+
+/** Turns a failure into a sentence the team can act on from the agreement page. */
+export function explainFailure(error: unknown, action: string): Error {
+  if (error instanceof DomainError) return error;
+  if (error instanceof BeeLApiError)
+    return new Error(
+      `BeeL. no ha podido ${action} (${error.statusCode} ${error.apiCode}): ${error.message}`,
+    );
+  return new Error(
+    `No se pudo contactar con BeeL. para ${action}. Inténtalo de nuevo.`,
+  );
 }

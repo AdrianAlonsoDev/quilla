@@ -1,4 +1,5 @@
 import type { OperationsPort, PaymentPort } from "./ports";
+import type { InvoicingEnvironment } from "./invoicing/config";
 import { operationContext } from "./use-cases/context";
 export { requireStaff, requireOwner } from "./use-cases/access";
 import { Requests } from "./use-cases/requests";
@@ -46,9 +47,10 @@ export class Operations {
       provider: "demo",
       record: repo.insertPayment.bind(repo),
     },
-    /** True when an invoicing provider is configured: each recorded payment
-     * then prepares its invoice in the same transaction. See docs/invoicing.md. */
-    invoicing = false,
+    /** The environment of the configured invoicing provider, if any: each
+     * recorded payment then prepares its invoice in the same transaction.
+     * See docs/invoicing.md. */
+    invoicing?: InvoicingEnvironment,
   ) {
     const context = operationContext(repo, clock, payments, invoicing);
     const requests = new Requests(context);

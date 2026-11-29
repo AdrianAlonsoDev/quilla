@@ -67,8 +67,6 @@ Con Stripe configurado, el cliente paga con tarjeta en la página de pago de Str
 | Stripe en pruebas      | Cobra con las tarjetas de prueba de Stripe      | `PAYMENTS_PROVIDER=stripe` y tus claves `sk_test_`  |
 | Stripe real            | Cobra dinero de verdad                          | Claves `sk_live_`, `STRIPE_ALLOW_LIVE=true` y https |
 
-Con [BeeL.](https://beel.es) configurado, cada pago emite además su factura simplificada con Veri\*Factu, una sola por contrato aunque se reintente, y el cliente la descarga desde su contrato. [Facturas](docs/invoicing.md).
-
 Si Stripe está configurado y falla, Quilla enseña el error: nunca pasa a pago simulado por su cuenta. Está escrito siguiendo la documentación de Stripe y cubierto por pruebas, pero todavía no se ha probado contra una cuenta real; si algo falla, abre una issue o una PR. [Pagos](docs/payments.md) · [Correo](docs/email.md).
 
 ### 4. El chat

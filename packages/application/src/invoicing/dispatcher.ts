@@ -17,7 +17,8 @@ const fallbackError = "No se pudo emitir la factura.";
 /** Issues the invoices prepared with each payment. The network is only touched
  * here, after the transaction that prepared an invoice has committed. An
  * invoice the provider does not issue stays pending with the error beside it,
- * and the next run tries it again. */
+ * and the next run tries it again. Invoices prepared in another environment are
+ * left alone: a sandbox test never becomes a real invoice after a key change. */
 export class InvoiceDispatcher {
   private queue: Promise<unknown> = Promise.resolve();
   constructor(
@@ -33,7 +34,11 @@ export class InvoiceDispatcher {
   }
   private async issue(workspaceId: string): Promise<InvoiceDispatchResult> {
     const result: InvoiceDispatchResult = { issued: 0, failed: 0 };
-    for (const invoice of this.repo.pendingInvoices(workspaceId)) {
+    const pending = this.repo.pendingInvoices(
+      workspaceId,
+      this.provider.environment,
+    );
+    for (const invoice of pending) {
       let issued;
       try {
         issued = await this.provider.issue(invoice);

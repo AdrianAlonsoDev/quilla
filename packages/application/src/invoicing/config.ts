@@ -1,3 +1,5 @@
+import type { Invoice } from "@quilla/domain";
+
 /** Which invoicing provider an installation uses, read once from the environment.
  * Pure: the environment is passed in, so the rules can be tested without Next.
  * Like payments, a misconfiguration is an error the team can read, never a
@@ -11,13 +13,14 @@ export type InvoicingConfig =
       companyId: string;
       /** VAT included in every price, in percent. */
       vatRate: VatRate;
-      live: boolean;
+      environment: InvoicingEnvironment;
     };
+export type InvoicingEnvironment = Invoice["environment"];
 
 /** The general, reduced and super-reduced Spanish VAT rates. */
-export const vatRates = [21, 10, 4] as const;
+const vatRates = [21, 10, 4] as const;
 export type VatRate = (typeof vatRates)[number];
-export const defaultVatRate: VatRate = 21;
+const defaultVatRate: VatRate = 21;
 
 const providers = ["none", "beel"] as const;
 const testKeyPrefix = "beel_sk_test_";
@@ -36,6 +39,12 @@ export class InvoicingConfigError extends Error {
 type Env = Record<string, string | undefined>;
 const clean = (value: string | undefined) => (value ?? "").trim();
 
+/** A live key issues real invoices; anything else, a valid test key or not, is test. */
+export const environmentOf = (
+  apiKey: string | undefined,
+): InvoicingEnvironment =>
+  clean(apiKey).startsWith(liveKeyPrefix) ? "live" : "test";
+
 export function invoicingConfig(env: Env): InvoicingConfig {
   const provider = clean(env.INVOICING_PROVIDER).toLowerCase() || "none";
   if (provider === "none") return { provider };
@@ -50,12 +59,12 @@ export function invoicingConfig(env: Env): InvoicingConfig {
   const vatRate = configuredRate
     ? vatRates.find((rate) => String(rate) === configuredRate)
     : defaultVatRate;
-  const live = apiKey.startsWith(liveKeyPrefix);
+  const environment = environmentOf(apiKey);
   if (!apiKeyPattern.test(apiKey))
     problems.push(
       `Falta BEEL_API_KEY o no tiene el formato ${testKeyPrefix}… / ${liveKeyPrefix}….`,
     );
-  else if (live) {
+  else if (environment === "live") {
     if (clean(env.BEEL_ALLOW_LIVE) !== "true")
       problems.push(
         `La clave es de producción (${liveKeyPrefix}…): sus facturas llegan a la AEAT y no se pueden borrar. Añade BEEL_ALLOW_LIVE=true para confirmarlo.`,
@@ -75,5 +84,5 @@ export function invoicingConfig(env: Env): InvoicingConfig {
     );
   if (problems.length || vatRate === undefined)
     throw new InvoicingConfigError(problems);
-  return { provider, apiKey, companyId, vatRate, live };
+  return { provider, apiKey, companyId, vatRate, environment };
 }

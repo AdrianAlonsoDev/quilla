@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  environmentOf,
   invoicingConfig,
   InvoicingConfigError,
   unavailableInvoicing,
@@ -20,6 +21,10 @@ export function invoicingProviderFromEnv(
   } catch (error) {
     if (!(error instanceof InvoicingConfigError)) throw error;
     console.error(error.message);
-    return unavailableInvoicing("beel", error.message);
+    return unavailableInvoicing(
+      "beel",
+      environmentOf(env.BEEL_API_KEY),
+      error.message,
+    );
   }
 }

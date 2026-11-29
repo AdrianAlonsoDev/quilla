@@ -15,10 +15,9 @@ export async function GET(
 ) {
   const user = await actor();
   if (!invoices) return notFound();
-  let providerId: string | null | undefined;
+  let invoice;
   try {
-    providerId = operations.agreement(user, (await params).id).invoice
-      ?.providerId;
+    invoice = operations.agreement(user, (await params).id).invoice;
   } catch (error) {
     if (
       error instanceof DomainError ||
@@ -27,19 +26,24 @@ export async function GET(
       return notFound();
     throw error;
   }
-  if (!providerId) return notFound();
+  // An invoice issued in another environment is not reachable with this key.
+  if (
+    !invoice?.providerId ||
+    invoice.environment !== invoices.provider.environment
+  )
+    return notFound();
   try {
     return new Response(null, {
       status: 302,
       headers: {
-        Location: await invoices.provider.pdfUrl(providerId),
+        Location: await invoices.provider.pdfUrl(invoice.providerId),
         "Cache-Control": "private, no-store",
       },
     });
   } catch (error) {
     console.error("Quilla could not fetch the invoice PDF", error);
     return new Response(
-      error instanceof Error ? error.message : "No se pudo abrir la factura.",
+      "No se ha podido abrir la factura. Inténtalo de nuevo en unos minutos.",
       {
         status: 502,
         headers: { "Content-Type": "text/plain; charset=utf-8" },

@@ -331,7 +331,9 @@ export function createDispatcher({
       };
     }
     // Network work starts only after the transaction above has committed.
-    if (invoices)
+    // Accepting is the only action here that records a payment; card payments
+    // arrive through the Stripe webhook, which issues their invoices itself.
+    if (invoices && kind === "accept")
       void invoices.issuePending(user.workspaceId).catch((error) => {
         console.error("Quilla could not issue invoices", error);
       });

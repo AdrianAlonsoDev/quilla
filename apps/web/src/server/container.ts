@@ -26,7 +26,7 @@ export const operations = new Operations(
   repository,
   undefined,
   payments.port,
-  invoicing !== undefined,
+  invoicing?.environment,
 );
 export const invoices =
   invoicing && new InvoiceDispatcher(repository, invoicing);

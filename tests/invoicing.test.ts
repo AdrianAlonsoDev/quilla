@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Database, migrate, Repository } from "@quilla/database";
 import {
+  environmentOf,
   InvoiceDispatcher,
   invoicingConfig,
   InvoicingConfigError,
@@ -10,7 +11,14 @@ import {
   type PaymentPort,
 } from "@quilla/application";
 import { starterTemplates, type Actor, type Invoice } from "@quilla/domain";
-import { invoiceBody } from "../apps/web/src/server/invoicing/beel-invoice";
+// The SDK is a dependency of the web app only; import the ESM build its code
+// resolves, so `instanceof BeeLApiError` sees the same class.
+import { BeeLApiError } from "../apps/web/node_modules/@beel_es/sdk/dist/index.mjs";
+import {
+  explainFailure,
+  invoiceBody,
+  issuedInvoice,
+} from "../apps/web/src/server/invoicing/beel-invoice";
 
 const beelEnv = {
   INVOICING_PROVIDER: "beel",
@@ -31,7 +39,7 @@ describe("invoicing configuration", () => {
       apiKey: "beel_sk_test_abc123",
       companyId: "company-1",
       vatRate: 21,
-      live: false,
+      environment: "test",
     });
     expect(invoicingConfig({ ...beelEnv, BEEL_VAT_RATE: "10" })).toMatchObject({
       vatRate: 10,
@@ -62,7 +70,13 @@ describe("invoicing configuration", () => {
         BEEL_ALLOW_LIVE: "true",
         PAYMENTS_PROVIDER: "stripe",
       }),
-    ).toMatchObject({ live: true });
+    ).toMatchObject({ environment: "live" });
+  });
+  it("treats only a live key as live", () => {
+    expect(environmentOf("beel_sk_live_abc123")).toBe("live");
+    expect(environmentOf("beel_sk_test_abc123")).toBe("test");
+    expect(environmentOf("not a key")).toBe("test");
+    expect(environmentOf(undefined)).toBe("test");
   });
 });
 
@@ -139,10 +153,11 @@ describe("invoices for paid agreements", () => {
     expect(count("invoices")).toBe(0);
   });
   it("prepares one invoice with the simulated payment, from the accepted offer", () => {
-    const ops = new Operations(repo, () => now, undefined, true);
+    const ops = new Operations(repo, () => now, undefined, "test");
     const a = accept(ops);
     expect(a.invoice).toMatchObject({
       agreementId: a.agreementId,
+      environment: "test",
       amountMinor: a.offer.amountMinor,
       currency: a.offer.currency,
       description: `${a.offer.snapshot.name} · ${a.agreement.reference} · del 01/06/2030 al 05/06/2030`,
@@ -153,19 +168,31 @@ describe("invoices for paid agreements", () => {
     ops.acceptOffer(alice, { requestId: a.requestId, confirm: true });
     expect(count("invoices")).toBe(1);
   });
+  it("never invoices a simulated payment with a live provider", () => {
+    accept(new Operations(repo, () => now, undefined, "live"));
+    expect(count("payments")).toBe(1);
+    expect(count("invoices")).toBe(0);
+  });
+  it("invoices a card payment with a live provider", () => {
+    const ops = new Operations(repo, () => now, card, "live");
+    cardPayment(ops, accept(ops));
+    expect(
+      db.one<{ environment: string }>("SELECT environment FROM invoices"),
+    ).toEqual({ environment: "live" });
+  });
   it("never commits a payment without its invoice", () => {
     repo.queueInvoice = () => {
       throw new Error("disk full");
     };
     expect(() =>
-      accept(new Operations(repo, () => now, undefined, true)),
+      accept(new Operations(repo, () => now, undefined, "test")),
     ).toThrow("disk full");
     expect([count("agreements"), count("payments"), count("invoices")]).toEqual(
       [0, 0, 0],
     );
   });
   it("prepares the invoice when the card payment arrives, once per agreement", () => {
-    const ops = new Operations(repo, () => now, card, true);
+    const ops = new Operations(repo, () => now, card, "test");
     const a = accept(ops);
     expect(count("invoices")).toBe(0);
     expect(cardPayment(ops, a)).toBe("recorded");
@@ -174,14 +201,14 @@ describe("invoices for paid agreements", () => {
     expect(count("invoices")).toBe(1);
   });
   it("does not invoice a card payment for a cancelled agreement", () => {
-    const ops = new Operations(repo, () => now, card, true);
+    const ops = new Operations(repo, () => now, card, "test");
     const a = accept(ops);
     ops.cancel(owner, a.agreementId);
     expect(cardPayment(ops, a)).toBe("recorded");
     expect(count("invoices")).toBe(0);
   });
   it("refuses to cancel an invoiced agreement", () => {
-    const ops = new Operations(repo, () => now, undefined, true);
+    const ops = new Operations(repo, () => now, undefined, "test");
     const a = accept(ops);
     expect(() => ops.cancel(owner, a.agreementId)).toThrow(
       "factura rectificativa",
@@ -191,7 +218,7 @@ describe("invoices for paid agreements", () => {
     );
   });
   it("keeps the invoice content immutable and an issued invoice final", () => {
-    const a = accept(new Operations(repo, () => now, undefined, true));
+    const a = accept(new Operations(repo, () => now, undefined, "test"));
     expect(() => db.run("UPDATE invoices SET amount_minor=1")).toThrow(
       "immutable",
     );
@@ -213,11 +240,12 @@ describe("invoices for paid agreements", () => {
   });
 
   describe("issuing", () => {
-    function fake(failures = 0) {
+    function fake(failures = 0, environment: Invoice["environment"] = "test") {
       const calls: Invoice[] = [];
       let remaining = failures;
       const provider: InvoicingProvider = {
         name: "fake",
+        environment,
         async issue(invoice) {
           calls.push(invoice);
           if (remaining-- > 0) throw new Error("BeeL. no responde");
@@ -231,7 +259,7 @@ describe("invoices for paid agreements", () => {
       return { calls, provider };
     }
     const prepared = () =>
-      accept(new Operations(repo, () => now, undefined, true));
+      accept(new Operations(repo, () => now, undefined, "test"));
     const stored = (agreementId: string) =>
       repo.invoice(alice.workspaceId, agreementId)!;
 
@@ -249,7 +277,7 @@ describe("invoices for paid agreements", () => {
         number: "F-2030/0001",
         issuedAt: now.toISOString(),
       });
-      expect(repo.pendingInvoices(alice.workspaceId)).toHaveLength(0);
+      expect(repo.pendingInvoices(alice.workspaceId, "test")).toHaveLength(0);
     });
     it("keeps a failed invoice pending with the reason, and issues it on retry", async () => {
       const a = prepared();
@@ -290,10 +318,24 @@ describe("invoices for paid agreements", () => {
       const a = prepared();
       const result = await new InvoiceDispatcher(
         repo,
-        unavailableInvoicing("beel", "Falta BEEL_COMPANY_ID."),
+        unavailableInvoicing("beel", "test", "Falta BEEL_COMPANY_ID."),
       ).issuePending(alice.workspaceId);
       expect(result.failed).toBe(1);
       expect(stored(a.agreementId).lastError).toBe("Falta BEEL_COMPANY_ID.");
+    });
+    it("leaves an invoice prepared in the sandbox alone after switching to a live key", async () => {
+      const a = prepared();
+      const { calls, provider } = fake(0, "live");
+      expect(
+        await new InvoiceDispatcher(repo, provider).issuePending(
+          alice.workspaceId,
+        ),
+      ).toEqual({ issued: 0, failed: 0 });
+      expect(calls).toHaveLength(0);
+      expect(stored(a.agreementId)).toMatchObject({
+        environment: "test",
+        number: null,
+      });
     });
   });
 });
@@ -302,6 +344,7 @@ describe("the BeeL. invoice", () => {
   const invoice: Invoice = {
     id: "invoice-1",
     agreementId: "agreement-1",
+    environment: "test",
     description: "Seguro de viaje · AGR-1 · del 01/06/2030 al 05/06/2030",
     amountMinor: 3950,
     currency: "EUR",
@@ -332,4 +375,87 @@ describe("the BeeL. invoice", () => {
       "euros",
     );
   });
+  it("counts only a numbered, live invoice as issued", () => {
+    expect(
+      issuedInvoice({ id: "inv_1", status: "ISSUED", invoice_number: "F-1" }),
+    ).toEqual({ providerId: "inv_1", number: "F-1" });
+    expect(() =>
+      issuedInvoice({ id: "inv_1", status: "VOIDED", invoice_number: "F-1" }),
+    ).toThrow("anulada");
+    expect(() =>
+      issuedInvoice({ id: "inv_1", status: "DRAFT", invoice_number: null }),
+    ).toThrow("sin emitir (DRAFT)");
+  });
+  it("tells the team what BeeL. answered, or that it did not answer", () => {
+    const rejected = new BeeLApiError(
+      "Simplified invoice above the legal limit",
+      400,
+      "BAD_REQUEST",
+      undefined,
+      undefined,
+      "SIMPLIFIED_INVOICE_EXCEEDS_LEGAL_LIMIT",
+    );
+    expect(explainFailure(rejected, "emitir la factura").message).toBe(
+      "BeeL. no ha podido emitir la factura (400 SIMPLIFIED_INVOICE_EXCEEDS_LEGAL_LIMIT): Simplified invoice above the legal limit",
+    );
+    expect(
+      explainFailure(new TypeError("fetch failed"), "emitir la factura")
+        .message,
+    ).toBe(
+      "No se pudo contactar con BeeL. para emitir la factura. Inténtalo de nuevo.",
+    );
+  });
+});
+
+it("migration 7 adds invoices to an existing database without invoicing its past payments", () => {
+  const db = new Database(":memory:");
+  try {
+    migrate(db);
+    const repo = new Repository(db);
+    const at = "2030-06-01T12:00:00Z";
+    repo.ensureWorkspace("quilla-demo", {
+      name: "Test",
+      tagline: "Testing the structure",
+      accent: "#E8552B",
+      monogram: "T",
+    });
+    const template = starterTemplates.find((t) => t.id === "maritime")!;
+    repo.insertProduct("quilla-demo", template, at);
+    const alice = repo.actor({
+      id: "alice",
+      name: "Alice",
+      email: "alice@example.test",
+    });
+    const ops = new Operations(repo, () => new Date(at));
+    const requestId = ops.createRequest(alice, {
+      productId: template.id,
+      version: template.version,
+      answers: {
+        ...template.scenarios[0]!.input,
+        startDate: "2030-06-01",
+        endDate: "2030-06-05",
+      },
+    });
+    const agreementId = ops.acceptOffer(alice, { requestId, confirm: true });
+    // Put the database back in its shape before migration 7.
+    db.raw.exec(
+      "DROP TABLE invoices; DELETE FROM schema_migrations WHERE version=7;",
+    );
+    const before = db.one<object>("SELECT * FROM payments");
+    migrate(db);
+    migrate(db);
+    expect(db.one("SELECT * FROM payments")).toEqual(before);
+    expect(db.one<{ n: number }>("SELECT count(*) n FROM invoices")!.n).toBe(0);
+    expect(ops.agreement(alice, agreementId).invoice).toBeUndefined();
+    expect(() =>
+      db.run(
+        "INSERT INTO invoices(id,workspace_id,agreement_id,environment,description,amount_minor,currency,created_at) VALUES('x','quilla-demo',?,'staging','x',1,'EUR',?)",
+        agreementId,
+        at,
+      ),
+    ).toThrow("CHECK");
+    expect(db.all("SELECT version FROM schema_migrations")).toHaveLength(7);
+  } finally {
+    db.close();
+  }
 });

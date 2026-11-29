@@ -5,6 +5,7 @@ import { PageHeading, Status } from "@quilla/ui";
 import { money } from "@quilla/domain";
 import {
   actor,
+  invoices,
   operations,
   payments,
   read,
@@ -190,6 +191,10 @@ export async function AgreementDetail({
   );
   const card = payments.provider === "stripe" || payment?.provider === "stripe";
   const invoicePdf = `/api/agreements/${agreement.id}/invoice`;
+  // Invoices prepared with another key (sandbox before live) are never issued here.
+  const invoiceReachable =
+    invoice?.environment !== undefined &&
+    invoice.environment === invoices?.provider.environment;
   const awaitingPayment = !payment && agreement.status === "pending";
   const stages = journeyStages(
     offer.snapshot,
@@ -221,7 +226,7 @@ export async function AgreementDetail({
                 Recibo
               </Link>
             )}
-            {invoice?.number && (
+            {invoice?.number && invoiceReachable && (
               // A route handler that redirects to the PDF, not a page to prefetch.
               <a className="button secondary small" href={invoicePdf}>
                 Factura
@@ -279,10 +284,12 @@ export async function AgreementDetail({
                 <div className="fact">
                   <dt>Factura</dt>
                   <dd>
-                    {invoice.number ? (
+                    {invoice.number && invoiceReachable ? (
                       <a className="mono" href={invoicePdf}>
                         {invoice.number}
                       </a>
+                    ) : invoice.number ? (
+                      <span className="mono">{invoice.number}</span>
                     ) : (
                       "pendiente de emitir"
                     )}
@@ -356,8 +363,8 @@ export async function AgreementDetail({
                   {invoice ? (
                     <p className="notice">
                       Con factura: para anularlo, devuelve el pago, emite una
-                      factura rectificativa desde BeeL. y avisa al cliente. La
-                      aplicación no cancela contratos con factura.
+                      factura rectificativa y avisa al cliente. La aplicación no
+                      cancela contratos con factura.
                     </p>
                   ) : payment?.provider === "stripe" ? (
                     <p className="notice">
@@ -381,19 +388,27 @@ export async function AgreementDetail({
               equipo desde aquí.
             </p>
           )}
-          {user.role !== "customer" && invoice && !invoice.number && (
-            <>
+          {user.role !== "customer" &&
+            invoice &&
+            !invoice.number &&
+            (invoiceReachable ? (
+              <>
+                <p className="notice" role="status">
+                  La factura está preparada y pendiente de emitir.
+                  {invoice.lastError && ` Último intento: ${invoice.lastError}`}
+                </p>
+                <ActionForm
+                  intent="issue-invoices"
+                  label="Emitir facturas pendientes"
+                  secondary
+                />
+              </>
+            ) : (
               <p className="notice" role="status">
-                La factura está preparada y pendiente de emitir en BeeL.
-                {invoice.lastError && ` Último intento: ${invoice.lastError}`}
+                Esta factura se preparó con otra configuración de facturación y
+                no se emitirá con la actual.
               </p>
-              <ActionForm
-                intent="issue-invoices"
-                label="Emitir facturas pendientes"
-                secondary
-              />
-            </>
-          )}
+            ))}
           <Link className="text-link" href={`${base}/requests/${request.id}`}>
             Ver {lower(nouns.request)} original ↗
           </Link>

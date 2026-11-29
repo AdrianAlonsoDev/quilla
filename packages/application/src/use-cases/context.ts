@@ -5,12 +5,13 @@ import {
   type CaseRecord,
 } from "@quilla/domain";
 import type { OperationsPort, PaymentPort } from "../ports";
+import type { InvoicingEnvironment } from "../invoicing/config";
 export function operationContext(
   repo: OperationsPort,
   clock: () => Date,
   payments: PaymentPort,
-  /** Whether a paid agreement gets an invoice. Off by default: Quilla issues none. */
-  invoicing: boolean,
+  /** Where a paid agreement's invoice is prepared; undefined issues none (the default). */
+  invoicing: InvoicingEnvironment | undefined,
 ) {
   const now = () => clock().toISOString();
   const today = () => businessDate(clock());
