@@ -1268,3 +1268,45 @@ h1 .hl {
 .chapter h3 {
   color: var(--text);
 }
+
+/* The trailer section: sub-headings and the two lists of credits. */
+.subhead {
+  margin-top: 64px;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+.sublead {
+  max-width: 44em;
+  margin: 10px 0 24px;
+  color: var(--text-2);
+}
+#trailer .thirds h3 {
+  font-weight: 400;
+}
+.credits {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  padding: 30px 36px 34px;
+}
+.credits ul {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.credits li {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.credits li p {
+  color: var(--text-2);
+}
+.credits__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}

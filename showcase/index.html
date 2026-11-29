@@ -23,7 +23,7 @@
       href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=9" />
+    <link rel="stylesheet" href="styles.css?v=10" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='10' r='7' stroke='%23111'/%3E%3Cpath d='M4 20c5 3 11 3 16-2' stroke='%230f6bdc'/%3E%3C/svg%3E"
@@ -49,6 +49,7 @@
         <a href="#pruebalo">Pruébalo</a>
         <a href="#como-se-hizo">Cómo se hizo</a>
         <a href="#ingenieria">Ingeniería</a>
+        <a href="#trailer">El tráiler</a>
         <a href="#para-llevarte">Para llevarte</a>
       </nav>
       <a
@@ -584,6 +585,324 @@ $ pnpm dev</code></pre>
         </div>
       </section>
 
+      <section class="section section--soft" id="trailer">
+        <div class="head">
+          <div>
+            <p class="tag"><i></i>Cómo se hizo el tráiler</p>
+            <h2>El vídeo de lanzamiento salió a la versión dieciséis.</h2>
+          </div>
+          <p class="head__aside">
+            El 19 de noviembre pregunté en X cómo se hacían estos vídeos y me
+            contestasteis con herramientas, prompts y ejemplos. Con eso se hizo
+            el tráiler: 53 segundos escritos en HTML, con mi voz. Esto es lo que
+            falló por el camino y cómo se arregló.
+          </p>
+        </div>
+        <div class="frame split">
+          <a
+            class="video scene"
+            href="https://x.com/adrian_dev/status/2126994600220839968"
+          >
+            <img
+              src="assets/portada.png"
+              alt="Portada de la aseguradora de ejemplo de Quilla, la misma que aparece en el vídeo"
+              loading="lazy"
+            />
+            <span class="video__play" aria-hidden="true"></span>
+            <span class="glass mono video__label"
+              >Ver el vídeo de lanzamiento en X</span
+            >
+          </a>
+          <div class="code__side">
+            <p>
+              El vídeo es una página web. Cada escena es HTML animado con GSAP,
+              y HyperFrames la recorre fotograma a fotograma y la convierte en
+              un MP4. El sonido lo mezcla un script de Python: una canción,
+              efectos y la voz, con la música bajando cuando alguien habla.
+            </p>
+            <p>
+              En el repositorio están la página, el script de la mezcla, el
+              guion y la web con la que grabé la voz. La música, los efectos y
+              los clips son de Mixkit y no se redistribuyen: el README dice
+              cuáles son y dónde va cada uno.
+            </p>
+            <a
+              class="link"
+              href="https://github.com/AdrianAlonsoDev/quilla/tree/main/trailer"
+              >Ver la carpeta del tráiler en GitHub</a
+            >
+          </div>
+        </div>
+        <ol class="frame moments">
+          <li>
+            <span class="n">Paso 01</span
+            ><span class="chip mono">Música real</span>
+            <h3>La primera versión animada</h3>
+            <p>
+              Empezó como plan de reserva, por si no llegaba a grabar un vídeo a
+              cámara: 56 segundos con el diseño de la web y una voz sintética.
+              Antes de animar nada se escribió un guion por escenas, con sus
+              tiempos. Solo puse una condición, que la música no la generase la
+              IA, y lleva una instrumental real y efectos de Mixkit.
+            </p>
+          </li>
+          <li>
+            <span class="n">Paso 02</span
+            ><span class="chip mono">Una descartada</span>
+            <h3>HyperFrames frente a Remotion</h3>
+            <p>
+              Se montaron dos versiones del mismo guion para comparar: una con
+              HyperFrames y otra con Remotion, con la cámara de
+              launch-video-kit. Me quedé con la de HyperFrames y la otra se
+              descartó. Del kit quedó una idea, que la música baje cuando entra
+              la voz.
+            </p>
+          </li>
+          <li>
+            <span class="n">Paso 03</span><span class="chip mono">Rehecho</span>
+            <h3>El arco rojo y la mano que tapa la cámara</h3>
+            <p>
+              A esa versión le faltaba la parte mala de la historia. La pedí a
+              oscuras: pantalla negra, mi icono rojo en el centro, fallos de
+              señal y un latido, hasta que una mano tapa la cámara y, al
+              quitarla, entra la luz. Hubo que corregir una cosa. El icono rojo
+              es mi foto de perfil y no podía quedar como el malo, así que al
+              volver la luz reaparece y se convierte en el logo de Quilla.
+            </p>
+          </li>
+          <li>
+            <span class="n">Paso 04</span
+            ><span class="chip mono">Una sola canción</span>
+            <h3>Música con ritmo constante</h3>
+            <p>
+              Para la parte oscura pedí una música más misteriosa, y con ella se
+              perdió el ritmo constante de la primera. Se arregló con una sola
+              canción de principio a fin. En la parte oscura suena filtrada,
+              apagada pero con el golpe, y se abre cuando la mano se aparta. El
+              icono rojo late con cada golpe.
+            </p>
+          </li>
+          <li>
+            <span class="n">Paso 05</span
+            ><span class="chip mono">Vuelta al original</span>
+            <h3>Los guiones que no funcionaron</h3>
+            <p>
+              El guion sonaba a IA y encadenaba demasiadas «y». Se retocó con
+              frases de tweet y quedó peor, porque un vídeo de lanzamiento pide
+              una voz más cuidada. Volvimos al original y solo se quitaron las
+              «y» del principio de las frases. Después sobró una, la de los
+              cuatro comandos, y la terminal se quedó en imagen bajo «Es código
+              abierto».
+            </p>
+          </li>
+          <li>
+            <span class="n">Paso 06</span
+            ><span class="chip mono">De 22 a 16 segundos</span>
+            <h3>Menos rojo y el giro al principio</h3>
+            <p>
+              La parte oscura duraba 22 segundos y el giro de la historia
+              tardaba en llegar. Se recortó a 16, la historia pasó de dos frases
+              a una y la promesa se adelantó: «Y hoy os lo regalo entero» suena
+              antes del segundo 4.
+            </p>
+          </li>
+          <li>
+            <span class="n">Paso 07</span
+            ><span class="chip mono">Regrabado</span>
+            <h3>Mi voz, grabada con una web hecha para eso</h3>
+            <p>
+              Hasta la versión 14 la voz era sintética. Para poner la mía se
+              hizo una web pequeña que corre en mi ordenador: enseña una frase
+              cada vez, graba y avisa si la toma no cabe en el tiempo de su
+              escena. Un script recorta los silencios, limpia el audio, iguala
+              el volumen y dice dónde cae cada frase, y con eso se volvieron a
+              cuadrar las animaciones.
+            </p>
+          </li>
+          <li>
+            <span class="n">Paso 08</span><span class="chip mono">4K</span>
+            <h3>El render en 4K</h3>
+            <p>
+              La copia que vi en el móvil no se veía en alta definición. Se
+              renderizó a 3840 × 2160, con el cielo a 4K y la captura de la app
+              al doble de resolución. De paso se arregló un salto del cielo
+              entre escenas, que ahora es un solo zoom lento y continuo. A X se
+              subió la copia a 1080p.
+            </p>
+          </li>
+        </ol>
+        <h3 class="subhead">Los prompts que funcionaron</h3>
+        <p class="sublead">
+          Resumidos y reescritos. Las conversaciones enteras no se publican.
+        </p>
+        <ol class="frame thirds">
+          <li>
+            <span class="n">01</span>
+            <h3>
+              «No generes la música. Busca una instrumental real, con licencia.»
+            </h3>
+            <p>
+              La canción trae un ritmo fijo, y a ese ritmo se cuadraron el
+              latido del icono y la entrada de la luz.
+            </p>
+          </li>
+          <li>
+            <span class="n">02</span>
+            <h3>
+              «Los primeros 10 o 15 segundos, a oscuras, con el icono rojo en el
+              centro. Luego una mano tapa la cámara y, al quitarla, hay luz.»
+            </h3>
+            <p>
+              Describe lo que se ve, no el efecto. Los fallos de señal y el
+              latido los puso la IA.
+            </p>
+          </li>
+          <li>
+            <span class="n">03</span>
+            <h3>
+              «El golpe de la imagen con la música distrae. Déjalo solo al
+              empezar cada escena.»
+            </h3>
+            <p>
+              Se nota que el vídeo va a ritmo y después la imagen se queda
+              quieta.
+            </p>
+          </li>
+          <li>
+            <span class="n">04</span>
+            <h3>
+              «Esto es un vídeo de lanzamiento, no un tweet. Vuelve al guion
+              original y quita solo las "y" del principio.»
+            </h3>
+            <p>
+              Decir de qué tipo es la pieza arregló el tono mejor que corregir
+              frase a frase.
+            </p>
+          </li>
+          <li>
+            <span class="n">05</span>
+            <h3>«Recupera el ritmo constante de la primera música.»</h3>
+            <p>
+              Bastó con decir qué se había perdido. La solución fue una sola
+              canción, filtrada en la parte oscura.
+            </p>
+          </li>
+          <li>
+            <span class="n">06</span>
+            <h3>
+              «Tras la primera frase hay demasiado hueco y ahí se pierde a la
+              gente. Acórtalo.»
+            </h3>
+            <p>Todo lo que venía después se adelantó 1,6 segundos.</p>
+          </li>
+        </ol>
+        <h3 class="subhead">Quién ayudó</h3>
+        <p class="sublead">
+          Lo que salió de vuestras respuestas a
+          <a
+            class="link"
+            href="https://x.com/adrian_dev/status/2123476640659550399"
+            >la pregunta del 19 de noviembre</a
+          >, separado en lo que está en el vídeo final y lo que no.
+        </p>
+        <div class="frame split">
+          <div class="credits">
+            <p class="mono rule__label">Usado en el vídeo final</p>
+            <ul>
+              <li>
+                <h3>HyperFrames</h3>
+                <p>
+                  Lo recomendó @craviottx. El tráiler final está hecho y
+                  renderizado con él.
+                </p>
+                <a
+                  class="link"
+                  href="https://x.com/craviottx/status/2123487328719221231"
+                  >Ver su respuesta</a
+                >
+              </li>
+              <li>
+                <h3>Un buen guion técnico antes de montar</h3>
+                <p>
+                  El consejo de @borjaperfra. Antes de animar se escribió un
+                  guion por escenas, con tiempos.
+                </p>
+                <a
+                  class="link"
+                  href="https://x.com/borjaperfra/status/2123491065931923719"
+                  >Ver su respuesta</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div class="credits">
+            <p class="mono rule__label">
+              Sirvió de referencia, o se probó y no entró en el final
+            </p>
+            <ul>
+              <li>
+                <h3>launch-video-kit, de @borjaperfra</h3>
+                <p>
+                  Se probó su cámara en una segunda versión hecha con Remotion,
+                  que se descartó. Del kit quedó la idea de la voz con la música
+                  bajando por debajo.
+                </p>
+                <a
+                  class="link"
+                  href="https://x.com/borjaperfra/status/2123491065931923719"
+                  >Ver su respuesta</a
+                >
+              </li>
+              <li>
+                <h3>El prompt de la «prueba de trabajo», de @sergiverdugo_</h3>
+                <p>
+                  No se usó literal. La idea de pedirle al modelo que se luzca,
+                  sí.
+                </p>
+                <a
+                  class="link"
+                  href="https://x.com/sergiverdugo_/status/2123487918467448895"
+                  >Ver su respuesta</a
+                >
+              </li>
+              <li>
+                <h3>javii.tools, que pasó @seergio</h3>
+                <p>No se usó en este tráiler.</p>
+                <a
+                  class="link"
+                  href="https://x.com/seergio/status/2123498869530968172"
+                  >Ver su respuesta</a
+                >
+              </li>
+              <li>
+                <h3>Los vídeos de referencia</h3>
+                <p>
+                  @hugojm_ señaló el de @chirpingalex, @EloiJG_ enseñó otro y
+                  @FinanzasNoobie recomendó un tráiler.
+                </p>
+                <p class="credits__links">
+                  <a
+                    class="link"
+                    href="https://x.com/hugojm_/status/2123480584211284289"
+                    >Respuesta de @hugojm_</a
+                  >
+                  <a
+                    class="link"
+                    href="https://x.com/EloiJG_/status/2123479836291453231"
+                    >Respuesta de @EloiJG_</a
+                  >
+                  <a
+                    class="link"
+                    href="https://x.com/FinanzasNoobie/status/2123483688839344358"
+                    >Respuesta de @FinanzasNoobie</a
+                  >
+                </p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <section class="section" id="para-llevarte">
         <div class="head">
           <div>
@@ -655,15 +974,17 @@ $ pnpm dev</code></pre>
               >Descargar</a
             >
           </li>
-          <li class="kit__soon">
+          <li>
             <span class="n">Vídeo</span>
             <h3>El vídeo de lanzamiento, por dentro</h3>
             <p>
-              Su código, el guion, cómo lo monté y quién me pasó las
-              herramientas cuando pedí ayuda en X.
+              Su código, el guion, la web para grabar la voz y la lista de los
+              recursos de terceros que hacen falta para renderizarlo.
             </p>
-            <span class="btn btn--line" aria-disabled="true"
-              >Llega con el vídeo</span
+            <a
+              class="btn btn--line"
+              href="https://github.com/AdrianAlonsoDev/quilla/tree/main/trailer"
+              >Ver la carpeta</a
             >
           </li>
         </ol>
