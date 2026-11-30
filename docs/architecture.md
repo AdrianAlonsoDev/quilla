@@ -27,6 +27,7 @@ erDiagram
   REQUEST ||--o| OFFER : receives
   OFFER ||--o| AGREEMENT : creates
   AGREEMENT ||--o| PAYMENT : records
+  AGREEMENT ||--o| INVOICE : bills
   AGREEMENT |o--o{ CASE : optionally_contextualizes
   CUSTOMER ||--o{ CASE : opens
   CASE ||--o{ CONVERSATION_READ : tracks
@@ -53,6 +54,10 @@ Messages and read cursors are scoped to workspace, case and member. Cursors are 
 ## Payments
 
 The default payment is simulated and recorded inside the acceptance transaction. With `PAYMENTS_PROVIDER=stripe`, acceptance creates a pending agreement without a payment; the web layer then opens a Stripe Checkout session (the only network call, outside any transaction) and a signed webhook records the payment later through `Agreements.recordProviderPayment`, which checks amount, currency and workspace against the stored offer and is idempotent per Stripe event id. Migration 5 widens `payments.provider` and adds the Checkout session id. A Stripe-paid agreement cannot be cancelled in the app; the team refunds from the Stripe dashboard. See [payments](payments.md).
+
+## Invoices
+
+With `INVOICING_PROVIDER=beel`, recording a payment (simulated or from the Stripe webhook) also prepares the agreement's invoice in the same transaction, from the accepted offer. Each invoice records whether it was prepared with a test or a live key; a live provider never invoices a simulated payment and never issues an invoice prepared in the sandbox. An `InvoiceDispatcher` issues prepared invoices of its provider's environment through an `InvoicingProvider` only after that transaction has committed, one run at a time, keeping an invoice pending with its error when the provider fails. The BeeL. provider uses the official SDK's `createOnce` with the agreement id as external reference, so a retry after a lost response returns the existing invoice instead of issuing a second one. Migration 7 adds `invoices`, one per agreement; its content is immutable, an issued row is final and no row is deleted. An invoiced agreement cannot be cancelled in the app: correcting it is a corrective invoice. See [invoices](invoicing.md).
 
 ## Transaction boundary
 

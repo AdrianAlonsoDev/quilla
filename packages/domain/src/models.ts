@@ -165,3 +165,21 @@ export interface Notice {
   sentAt: string | null;
   lastError: string | null;
 }
+
+/** The invoice prepared for a paid agreement. Its content is fixed when the
+ * payment is recorded; `number` stays empty until the invoicing provider issues it. */
+export interface Invoice {
+  id: string;
+  agreementId: string;
+  /** Whether it was prepared with a test or a live key: only a provider of the
+   * same environment issues it. */
+  environment: "test" | "live";
+  description: string;
+  amountMinor: number;
+  currency: string;
+  createdAt: string;
+  providerId: string | null;
+  number: string | null;
+  issuedAt: string | null;
+  lastError: string | null;
+}

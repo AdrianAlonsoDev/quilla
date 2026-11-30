@@ -5,10 +5,13 @@ import {
   type CaseRecord,
 } from "@quilla/domain";
 import type { OperationsPort, PaymentPort } from "../ports";
+import type { InvoicingEnvironment } from "../invoicing/config";
 export function operationContext(
   repo: OperationsPort,
   clock: () => Date,
   payments: PaymentPort,
+  /** Where a paid agreement's invoice is prepared; undefined issues none (the default). */
+  invoicing: InvoicingEnvironment | undefined,
 ) {
   const now = () => clock().toISOString();
   const today = () => businessDate(clock());
@@ -29,7 +32,7 @@ export function operationContext(
         }
       : record;
   }
-  return { repo, payments, now, today, effective, visibleCase };
+  return { repo, payments, invoicing, now, today, effective, visibleCase };
 }
 export type OperationContext = ReturnType<typeof operationContext>;
 

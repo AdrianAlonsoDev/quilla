@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { DomainError, termFor, type Actor } from "@quilla/domain";
+import {
+  DomainError,
+  termFor,
+  type Actor,
+  type Agreement,
+  type Offer,
+  type Payment,
+} from "@quilla/domain";
 
 import { idSchema, accessible, requireStaff } from "./access";
 import type { UseCaseContext } from "./context";
@@ -13,16 +20,21 @@ type Context = UseCaseContext<
   | "events"
   | "insertAgreement"
   | "insertProviderPayment"
+  | "invoice"
   | "notify"
   | "offer"
   | "payment"
   | "paymentForEvent"
+  | "queueInvoice"
   | "request"
   | "transaction",
-  "effective" | "now" | "payments" | "today"
+  "effective" | "invoicing" | "now" | "payments" | "today"
 >;
 
 import type { Requests } from "./requests";
+
+/** `2030-06-01` → `01/06/2030`, as the invoice line reads it. */
+const dayLabel = (date: string) => date.split("-").reverse().join("/");
 export class Agreements {
   constructor(
     private readonly context: Context,
@@ -72,8 +84,16 @@ export class Agreements {
       // With a card provider nothing is recorded here: the payment arrives later
       // from the provider's signed webhook, outside this transaction.
       const awaitingCard = this.context.payments.provider === "stripe";
-      if (!awaitingCard)
+      if (!awaitingCard) {
         this.context.payments.record(actor.workspaceId, id, offer, timestamp);
+        this.queueInvoice(
+          actor.workspaceId,
+          this.context.repo.agreement(actor.workspaceId, id)!,
+          offer,
+          "demo",
+          timestamp,
+        );
+      }
       this.context.repo.audit(
         actor,
         request.id,
@@ -229,6 +249,13 @@ export class Agreements {
           );
           return "recorded";
         }
+        this.queueInvoice(
+          data.workspaceId,
+          agreement,
+          offer,
+          data.provider,
+          timestamp,
+        );
         this.context.repo.audit(
           system,
           agreement.id,
@@ -246,6 +273,32 @@ export class Agreements {
       },
     );
   }
+  /** Prepares the invoice of the payment just recorded, inside its transaction,
+   * so the invoice commits with the payment or not at all. The line is built
+   * from the accepted offer: what was contracted, its reference and its period.
+   * A simulated payment collected no money, so a live provider never invoices it. */
+  private queueInvoice(
+    workspaceId: string,
+    agreement: Agreement,
+    offer: Offer,
+    collectedBy: Payment["provider"],
+    now: string,
+  ) {
+    const environment = this.context.invoicing;
+    if (!environment || (environment === "live" && collectedBy === "demo"))
+      return;
+    this.context.repo.queueInvoice(
+      workspaceId,
+      {
+        agreementId: agreement.id,
+        environment,
+        description: `${offer.snapshot.name} · ${agreement.reference} · del ${dayLabel(agreement.startsOn)} al ${dayLabel(agreement.endsOn)}`,
+        amountMinor: offer.amountMinor,
+        currency: offer.currency,
+      },
+      now,
+    );
+  }
   agreement(actor: Actor, id: string) {
     const agreement = accessible(
       actor,
@@ -261,6 +314,7 @@ export class Agreements {
       request,
       offer,
       payment: this.context.repo.payment(actor.workspaceId, agreement.id),
+      invoice: this.context.repo.invoice(actor.workspaceId, agreement.id),
       events: this.context.repo.events(actor.workspaceId, agreement.id),
     };
   }
@@ -291,10 +345,15 @@ export class Agreements {
   cancel(actor: Actor, id: string) {
     requireStaff(actor);
     this.context.repo.transaction(() => {
-      const { agreement, payment } = this.agreement(actor, id);
+      const { agreement, payment, invoice } = this.agreement(actor, id);
       if (agreement.status !== "pending")
         throw new DomainError(
           "Solo se puede cancelar un contrato pendiente de activación.",
+          "CONFLICT",
+        );
+      if (invoice)
+        throw new DomainError(
+          "Este contrato ya tiene factura y una factura no se borra. Para anularlo, devuelve el pago, emite una factura rectificativa y avisa al cliente.",
           "CONFLICT",
         );
       if (payment?.provider === "stripe")
